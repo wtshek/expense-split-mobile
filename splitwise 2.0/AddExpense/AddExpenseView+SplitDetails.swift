@@ -1,21 +1,21 @@
 import SwiftUI
 
 extension AddExpenseView {
-    var splitDetailsSection: some View {
+    func splitDetailsSection(for item: ExpenseItem) -> some View {
         VStack(spacing: 0) {
-            if viewModel.showSplitDetails {
+            if item.showSplitDetails {
                 Divider().padding(.leading, SpacingTokens.section)
 
                 VStack(spacing: SpacingTokens.lg) {
-                    splitMethodPicker
+                    splitMethodPicker(for: item)
 
-                    switch viewModel.splitMethod {
+                    switch item.splitMethod {
                     case .equal:
                         equalSplitInfo
                     case .percentage:
-                        percentageSplitFields
+                        percentageSplitFields(for: item)
                     case .exact:
-                        exactSplitFields
+                        exactSplitFields(for: item)
                     }
                 }
                 .padding(.horizontal, SpacingTokens.lg)
@@ -26,8 +26,8 @@ extension AddExpenseView {
         .clipped()
     }
 
-    var splitMethodPicker: some View {
-        Picker("", selection: $viewModel.splitMethod) {
+    func splitMethodPicker(for item: ExpenseItem) -> some View {
+        Picker("", selection: splitMethodBinding(for: item.id)) {
             ForEach(SplitMethod.allCases) { method in
                 Text(method.displayName).tag(method)
             }
@@ -58,7 +58,7 @@ extension AddExpenseView {
             .map { (id: $0.user_id.uuidString, displayName: $0.profiles.display_name ?? $0.user_id.uuidString) }
     }
 
-    var percentageSplitFields: some View {
+    func percentageSplitFields(for item: ExpenseItem) -> some View {
         VStack(spacing: SpacingTokens.sm) {
             ForEach(memberEntries, id: \.id) { entry in
                 HStack(spacing: SpacingTokens.md) {
@@ -68,7 +68,7 @@ extension AddExpenseView {
                         .foregroundColor(ColorTokens.textPrimary)
                         .frame(width: 120, alignment: .leading)
 
-                    TextField("0", text: percentageBinding(for: entry.id))
+                    TextField("0", text: percentageBinding(for: entry.id, itemId: item.id))
                         .font(TypographyTokens.bodyLarge.font)
                         .tracking(TypographyTokens.bodyLarge.tracking)
                         .foregroundColor(ColorTokens.textPrimary)
@@ -87,7 +87,7 @@ extension AddExpenseView {
         }
     }
 
-    var exactSplitFields: some View {
+    func exactSplitFields(for item: ExpenseItem) -> some View {
         VStack(spacing: SpacingTokens.sm) {
             ForEach(memberEntries, id: \.id) { entry in
                 HStack(spacing: SpacingTokens.md) {
@@ -102,7 +102,7 @@ extension AddExpenseView {
                             .font(TypographyTokens.bodyLarge.font)
                             .foregroundColor(ColorTokens.textSecondary)
 
-                        TextField("0.00", text: exactBinding(for: entry.id))
+                        TextField("0.00", text: exactBinding(for: entry.id, itemId: item.id))
                             .font(TypographyTokens.bodyLarge.font)
                             .tracking(TypographyTokens.bodyLarge.tracking)
                             .foregroundColor(ColorTokens.textPrimary)
@@ -118,17 +118,42 @@ extension AddExpenseView {
         }
     }
 
-    func percentageBinding(for memberId: String) -> Binding<String> {
+    func splitMethodBinding(for itemId: UUID) -> Binding<SplitMethod> {
         Binding(
-            get: { viewModel.percentageSplits[memberId] ?? "" },
-            set: { viewModel.percentageSplits[memberId] = $0 }
+            get: {
+                viewModel.expenseItems.first { $0.id == itemId }?.splitMethod ?? .equal
+            },
+            set: { newValue in
+                if let index = viewModel.expenseItems.firstIndex(where: { $0.id == itemId }) {
+                    viewModel.expenseItems[index].splitMethod = newValue
+                }
+            }
         )
     }
 
-    func exactBinding(for memberId: String) -> Binding<String> {
+    func percentageBinding(for memberId: String, itemId: UUID) -> Binding<String> {
         Binding(
-            get: { viewModel.exactSplits[memberId] ?? "" },
-            set: { viewModel.exactSplits[memberId] = $0 }
+            get: {
+                viewModel.expenseItems.first { $0.id == itemId }?.percentageSplits[memberId] ?? ""
+            },
+            set: { newValue in
+                if let index = viewModel.expenseItems.firstIndex(where: { $0.id == itemId }) {
+                    viewModel.expenseItems[index].percentageSplits[memberId] = newValue
+                }
+            }
+        )
+    }
+
+    func exactBinding(for memberId: String, itemId: UUID) -> Binding<String> {
+        Binding(
+            get: {
+                viewModel.expenseItems.first { $0.id == itemId }?.exactSplits[memberId] ?? ""
+            },
+            set: { newValue in
+                if let index = viewModel.expenseItems.firstIndex(where: { $0.id == itemId }) {
+                    viewModel.expenseItems[index].exactSplits[memberId] = newValue
+                }
+            }
         )
     }
 }

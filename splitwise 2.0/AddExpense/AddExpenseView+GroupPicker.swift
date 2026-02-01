@@ -8,8 +8,7 @@ extension AddExpenseView {
                     Button {
                         viewModel.selectedGroup = nil
                         viewModel.members = []
-                        viewModel.showSplitDetails = false
-                        viewModel.initializeSplits()
+                        viewModel.initializeSplitsForAllItems()
                         viewModel.showGroupPicker = false
                     } label: {
                         HStack(spacing: SpacingTokens.md) {
@@ -45,11 +44,11 @@ extension AddExpenseView {
                         ForEach(viewModel.groups) { group in
                             Button {
                                 viewModel.selectedGroup = group
-                                viewModel.initializeSplits()
+                                viewModel.initializeSplitsForAllItems()
                                 viewModel.showGroupPicker = false
                                 Task {
                                     await viewModel.fetchMembers(for: group.id.uuidString)
-                                    viewModel.initializeSplits()
+                                    viewModel.initializeSplitsForAllItems()
                                 }
                             } label: {
                                 HStack(spacing: SpacingTokens.md) {

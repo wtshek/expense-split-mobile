@@ -6,8 +6,6 @@ import SwiftUI
 @MainActor
 struct AddExpenseViewModelTests {
 
-    // MARK: - Test helpers
-
     private static let testGroupId = UUID(uuidString: "660e8400-e29b-41d4-a716-446655440000")!
     private static let testUserId = UUID(uuidString: "770e8400-e29b-41d4-a716-446655440000")!
     private static let testUserId2 = UUID(uuidString: "880e8400-e29b-41d4-a716-446655440000")!
@@ -41,16 +39,24 @@ struct AddExpenseViewModelTests {
         AddExpenseViewModel(expenseService: expenseService, groupService: groupService)
     }
 
-    // MARK: - Default state
-
-    @Test func defaultAmountIsEmpty() {
+    @Test func defaultExpenseItemsHasOneItem() {
         let vm = makeViewModel()
-        #expect(vm.amount == "")
+        #expect(vm.expenseItems.count == 1)
     }
 
-    @Test func defaultCategoryIsOther() {
+    @Test func defaultFirstItemAmountIsEmpty() {
         let vm = makeViewModel()
-        #expect(vm.selectedCategory == .other)
+        #expect(vm.expenseItems[0].amount == "")
+    }
+
+    @Test func defaultFirstItemCategoryIsOther() {
+        let vm = makeViewModel()
+        #expect(vm.expenseItems[0].selectedCategory == .other)
+    }
+
+    @Test func defaultFirstItemNoteIsEmpty() {
+        let vm = makeViewModel()
+        #expect(vm.expenseItems[0].note == "")
     }
 
     @Test func defaultGroupIsNil() {
@@ -58,14 +64,9 @@ struct AddExpenseViewModelTests {
         #expect(vm.selectedGroup == nil)
     }
 
-    @Test func defaultSplitMethodIsEqual() {
+    @Test func defaultFirstItemSplitMethodIsEqual() {
         let vm = makeViewModel()
-        #expect(vm.splitMethod == .equal)
-    }
-
-    @Test func defaultNoteIsEmpty() {
-        let vm = makeViewModel()
-        #expect(vm.note == "")
+        #expect(vm.expenseItems[0].splitMethod == .equal)
     }
 
     @Test func defaultPickersAreClosed() {
@@ -74,19 +75,19 @@ struct AddExpenseViewModelTests {
         #expect(vm.showGroupPicker == false)
     }
 
-    @Test func defaultShowSplitDetailsIsFalse() {
+    @Test func defaultFirstItemShowSplitDetailsIsFalse() {
         let vm = makeViewModel()
-        #expect(vm.showSplitDetails == false)
+        #expect(vm.expenseItems[0].showSplitDetails == false)
     }
 
-    @Test func defaultPercentageSplitsIsEmpty() {
+    @Test func defaultFirstItemPercentageSplitsIsEmpty() {
         let vm = makeViewModel()
-        #expect(vm.percentageSplits.isEmpty)
+        #expect(vm.expenseItems[0].percentageSplits.isEmpty)
     }
 
-    @Test func defaultExactSplitsIsEmpty() {
+    @Test func defaultFirstItemExactSplitsIsEmpty() {
         let vm = makeViewModel()
-        #expect(vm.exactSplits.isEmpty)
+        #expect(vm.expenseItems[0].exactSplits.isEmpty)
     }
 
     @Test func defaultGroupsIsEmpty() {
@@ -109,33 +110,112 @@ struct AddExpenseViewModelTests {
         #expect(vm.isLoadingMembers == false)
     }
 
-    // MARK: - Validation
-
-    @Test func isValidReturnsFalseWhenAmountIsEmpty() {
+    @Test func defaultCategoryPickerTargetItemIdIsNil() {
         let vm = makeViewModel()
-        vm.amount = ""
+        #expect(vm.categoryPickerTargetItemId == nil)
+    }
+
+    @Test func defaultSplitPickerTargetItemIdIsNil() {
+        let vm = makeViewModel()
+        #expect(vm.splitPickerTargetItemId == nil)
+    }
+
+    @Test func addExpenseItemIncreasesCount() {
+        let vm = makeViewModel()
+        vm.addExpenseItem()
+        #expect(vm.expenseItems.count == 2)
+    }
+
+    @Test func addExpenseItemCreatesNewItemWithDefaults() {
+        let vm = makeViewModel()
+        vm.addExpenseItem()
+        let newItem = vm.expenseItems[1]
+        #expect(newItem.amount == "")
+        #expect(newItem.selectedCategory == .other)
+        #expect(newItem.note == "")
+    }
+
+    @Test func addExpenseItemCreatesUniqueIds() {
+        let vm = makeViewModel()
+        vm.addExpenseItem()
+        #expect(vm.expenseItems[0].id != vm.expenseItems[1].id)
+    }
+
+    @Test func removeExpenseItemDecreasesCount() {
+        let vm = makeViewModel()
+        vm.addExpenseItem()
+        let idToRemove = vm.expenseItems[1].id
+        vm.removeExpenseItem(id: idToRemove)
+        #expect(vm.expenseItems.count == 1)
+    }
+
+    @Test func removeExpenseItemRemovesCorrectItem() {
+        let vm = makeViewModel()
+        let firstId = vm.expenseItems[0].id
+        vm.addExpenseItem()
+        let secondId = vm.expenseItems[1].id
+        vm.removeExpenseItem(id: firstId)
+        #expect(vm.expenseItems.count == 1)
+        #expect(vm.expenseItems[0].id == secondId)
+    }
+
+    @Test func removeExpenseItemDoesNothingWhenOnlyOneItem() {
+        let vm = makeViewModel()
+        let onlyId = vm.expenseItems[0].id
+        vm.removeExpenseItem(id: onlyId)
+        #expect(vm.expenseItems.count == 1)
+    }
+
+    @Test func canRemoveItemIsFalseWithOneItem() {
+        let vm = makeViewModel()
+        #expect(vm.canRemoveItem == false)
+    }
+
+    @Test func canRemoveItemIsTrueWithMultipleItems() {
+        let vm = makeViewModel()
+        vm.addExpenseItem()
+        #expect(vm.canRemoveItem == true)
+    }
+
+    @Test func isValidReturnsFalseWhenAllItemsAmountEmpty() {
+        let vm = makeViewModel()
+        vm.expenseItems[0].amount = ""
         #expect(vm.isValid == false)
     }
 
     @Test func isValidReturnsFalseWhenAmountIsZero() {
         let vm = makeViewModel()
-        vm.amount = "0"
+        vm.expenseItems[0].amount = "0"
         #expect(vm.isValid == false)
     }
 
     @Test func isValidReturnsFalseWhenAmountIsNonNumeric() {
         let vm = makeViewModel()
-        vm.amount = "abc"
+        vm.expenseItems[0].amount = "abc"
         #expect(vm.isValid == false)
     }
 
-    @Test func isValidReturnsTrueWhenValid() {
+    @Test func isValidReturnsTrueWhenSingleItemValid() {
         let vm = makeViewModel()
-        vm.amount = "25.50"
+        vm.expenseItems[0].amount = "25.50"
         #expect(vm.isValid == true)
     }
 
-    // MARK: - Group expense state
+    @Test func isValidReturnsFalseWhenAnyItemInvalid() {
+        let vm = makeViewModel()
+        vm.expenseItems[0].amount = "25.50"
+        vm.addExpenseItem()
+        vm.expenseItems[1].amount = ""
+        #expect(vm.isValid == false)
+    }
+
+    @Test func isValidReturnsTrueWhenAllItemsValid() {
+        let vm = makeViewModel()
+        vm.expenseItems[0].amount = "25.50"
+        vm.addExpenseItem()
+        vm.expenseItems[1].amount = "10.00"
+        #expect(vm.isValid == true)
+    }
 
     @Test func isGroupExpenseReturnsFalseWhenNoGroup() {
         let vm = makeViewModel()
@@ -149,12 +229,6 @@ struct AddExpenseViewModelTests {
         #expect(vm.isGroupExpense == true)
     }
 
-    @Test func categoryDisplayNameReturnsCorrectValue() {
-        let vm = makeViewModel()
-        vm.selectedCategory = .foodAndDining
-        #expect(vm.categoryDisplayName == "Food & Dining")
-    }
-
     @Test func groupDisplayNameReturnsNoneWhenNoGroup() {
         let vm = makeViewModel()
         vm.selectedGroup = nil
@@ -166,8 +240,6 @@ struct AddExpenseViewModelTests {
         vm.selectedGroup = Self.testGroup
         #expect(vm.groupDisplayName == "Roommates")
     }
-
-    // MARK: - groupMembers computed property
 
     @Test func groupMembersEmptyWhenNoGroup() {
         let vm = makeViewModel()
@@ -205,19 +277,18 @@ struct AddExpenseViewModelTests {
         #expect(members == ["You", "Alice"])
     }
 
-    // MARK: - initializeSplits
-
-    @Test func initializeSplitsPopulatesSplitsForMembers() {
+    @Test func initializeSplitsPopulatesSplitsForItem() {
         let vm = makeViewModel()
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
-        vm.initializeSplits()
+        let itemId = vm.expenseItems[0].id
+        vm.initializeSplits(for: itemId)
         let memberIds = Self.testMembers.map { $0.user_id.uuidString }
-        #expect(vm.percentageSplits.count == memberIds.count)
-        #expect(vm.exactSplits.count == memberIds.count)
+        #expect(vm.expenseItems[0].percentageSplits.count == memberIds.count)
+        #expect(vm.expenseItems[0].exactSplits.count == memberIds.count)
         for memberId in memberIds {
-            #expect(vm.percentageSplits[memberId] != nil)
-            #expect(vm.exactSplits[memberId] != nil)
+            #expect(vm.expenseItems[0].percentageSplits[memberId] != nil)
+            #expect(vm.expenseItems[0].exactSplits[memberId] != nil)
         }
     }
 
@@ -225,15 +296,27 @@ struct AddExpenseViewModelTests {
         let vm = makeViewModel()
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
-        vm.initializeSplits()
+        let itemId = vm.expenseItems[0].id
+        vm.initializeSplits(for: itemId)
         vm.selectedGroup = nil
         vm.members = []
-        vm.initializeSplits()
-        #expect(vm.percentageSplits.isEmpty)
-        #expect(vm.exactSplits.isEmpty)
+        vm.initializeSplits(for: itemId)
+        #expect(vm.expenseItems[0].percentageSplits.isEmpty)
+        #expect(vm.expenseItems[0].exactSplits.isEmpty)
     }
 
-    // MARK: - Saving state defaults
+    @Test func initializeSplitsForAllItemsPopulatesAllItems() {
+        let vm = makeViewModel()
+        vm.addExpenseItem()
+        vm.selectedGroup = Self.testGroup
+        vm.members = Self.testMembers
+        vm.initializeSplitsForAllItems()
+        let memberIds = Self.testMembers.map { $0.user_id.uuidString }
+        for item in vm.expenseItems {
+            #expect(item.percentageSplits.count == memberIds.count)
+            #expect(item.exactSplits.count == memberIds.count)
+        }
+    }
 
     @Test func defaultIsSavingIsFalse() {
         let vm = makeViewModel()
@@ -259,49 +342,139 @@ struct AddExpenseViewModelTests {
         #expect(AddExpenseViewModel.currentUserId == "b2c3d4e5-f6a7-8901-bcde-f12345678901")
     }
 
-    // MARK: - saveExpense
-
-    @Test func savePersonalExpenseCallsAddPersonalExpense() async {
+    @Test func saveSinglePersonalExpenseUsesSingleRPC() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "25.50"
-        vm.selectedCategory = .foodAndDining
+        vm.expenseItems[0].amount = "25.50"
+        vm.expenseItems[0].selectedCategory = .foodAndDining
         vm.selectedGroup = nil
 
         await vm.saveExpense()
 
         #expect(mock.addPersonalExpenseCallCount == 1)
-        #expect(mock.addExpenseWithSplitCallCount == 0)
+        #expect(mock.addPersonalExpensesBatchCallCount == 0)
         #expect(mock.lastPersonalExpenseRequest?.p_user_id == AddExpenseViewModel.currentUserId)
         #expect(mock.lastPersonalExpenseRequest?.p_amount == 25.50)
         #expect(mock.lastPersonalExpenseRequest?.p_category == "Food & Dining")
-        #expect(mock.lastPersonalExpenseRequest?.p_description == "")
         #expect(mock.lastPersonalExpenseRequest?.p_currency == "USD")
     }
 
-    @Test func saveGroupExpenseCallsAddExpenseWithSplit() async {
+    @Test func saveSingleGroupExpenseUsesSingleRPC() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "60.00"
-        vm.selectedCategory = .entertainment
+        vm.expenseItems[0].amount = "60.00"
+        vm.expenseItems[0].selectedCategory = .entertainment
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
-        vm.splitMethod = .equal
+        vm.expenseItems[0].splitMethod = .equal
 
         await vm.saveExpense()
 
         #expect(mock.addExpenseWithSplitCallCount == 1)
-        #expect(mock.addPersonalExpenseCallCount == 0)
+        #expect(mock.addExpensesWithSplitBatchCallCount == 0)
         #expect(mock.lastSplitExpenseRequest?.p_split_type == "equal")
         #expect(mock.lastSplitExpenseRequest?.p_user_id == AddExpenseViewModel.currentUserId)
         #expect(mock.lastSplitExpenseRequest?.p_amount == 60.0)
         #expect(mock.lastSplitExpenseRequest?.p_group_id == Self.testGroupId.uuidString)
     }
 
+    @Test func saveMultiplePersonalExpensesUsesBatchRPC() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock)
+        vm.expenseItems[0].amount = "25.50"
+        vm.expenseItems[0].selectedCategory = .foodAndDining
+        vm.expenseItems[0].note = "Lunch"
+        vm.addExpenseItem()
+        vm.expenseItems[1].amount = "10.00"
+        vm.expenseItems[1].selectedCategory = .transportation
+        vm.expenseItems[1].note = "Uber"
+        vm.selectedGroup = nil
+
+        await vm.saveExpense()
+
+        #expect(mock.addPersonalExpenseCallCount == 0)
+        #expect(mock.addPersonalExpensesBatchCallCount == 1)
+        let request = mock.lastBatchPersonalExpenseRequest
+        #expect(request?.p_user_id == AddExpenseViewModel.currentUserId)
+        #expect(request?.p_expenses.count == 2)
+        #expect(request?.p_expenses[0].amount == 25.50)
+        #expect(request?.p_expenses[0].category == "Food & Dining")
+        #expect(request?.p_expenses[0].description == "Lunch")
+        #expect(request?.p_expenses[1].amount == 10.00)
+        #expect(request?.p_expenses[1].category == "Transportation")
+        #expect(request?.p_expenses[1].description == "Uber")
+    }
+
+    @Test func saveMultipleGroupExpensesUsesBatchRPCWithPerItemSplit() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock)
+        vm.expenseItems[0].amount = "30.00"
+        vm.expenseItems[0].selectedCategory = .foodAndDining
+        vm.expenseItems[0].splitMethod = .equal
+        vm.addExpenseItem()
+        vm.expenseItems[1].amount = "15.00"
+        vm.expenseItems[1].selectedCategory = .entertainment
+        vm.expenseItems[1].splitMethod = .equal
+        vm.selectedGroup = Self.testGroup
+        vm.members = Self.testMembers
+
+        await vm.saveExpense()
+
+        #expect(mock.addExpenseWithSplitCallCount == 0)
+        #expect(mock.addExpensesWithSplitBatchCallCount == 1)
+        let request = mock.lastBatchSplitExpenseRequest
+        #expect(request?.p_user_id == AddExpenseViewModel.currentUserId)
+        #expect(request?.p_group_id == Self.testGroupId.uuidString)
+        #expect(request?.p_expenses.count == 2)
+        #expect(request?.p_expenses[0].amount == 30.0)
+        #expect(request?.p_expenses[0].split_type == "equal")
+        #expect(request?.p_expenses[0].participants.count == 4)
+        #expect(request?.p_expenses[1].amount == 15.0)
+        #expect(request?.p_expenses[1].split_type == "equal")
+        #expect(request?.p_expenses[1].participants.count == 4)
+    }
+
+    @Test func saveMultipleGroupExpensesWithDifferentSplitMethods() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock)
+        vm.selectedGroup = Self.testGroup
+        vm.members = Self.testMembers
+
+        vm.expenseItems[0].amount = "30.00"
+        vm.expenseItems[0].splitMethod = .equal
+        vm.addExpenseItem()
+        vm.expenseItems[1].amount = "15.00"
+        vm.expenseItems[1].splitMethod = .percentage
+        vm.initializeSplits(for: vm.expenseItems[1].id)
+        let aliceId = Self.testUserId.uuidString
+        vm.expenseItems[1].percentageSplits[aliceId] = "60"
+
+        await vm.saveExpense()
+
+        let request = mock.lastBatchSplitExpenseRequest
+        #expect(request?.p_expenses[0].split_type == "equal")
+        #expect(request?.p_expenses[1].split_type == "percentage")
+        let item2Participants = request?.p_expenses[1].participants ?? []
+        let aliceParticipant = item2Participants.first { $0.user_id == aliceId }
+        #expect(aliceParticipant?.percentage == 60.0)
+    }
+
+    @Test func saveSingleItemPassesNoteAsDescription() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock)
+        vm.expenseItems[0].amount = "10.00"
+        vm.expenseItems[0].note = "Test note"
+        vm.selectedGroup = nil
+
+        await vm.saveExpense()
+
+        #expect(mock.lastPersonalExpenseRequest?.p_description == "Test note")
+    }
+
     @Test func saveExpenseSetsDidSaveOnSuccess() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "10.00"
+        vm.expenseItems[0].amount = "10.00"
 
         await vm.saveExpense()
 
@@ -312,7 +485,7 @@ struct AddExpenseViewModelTests {
         let mock = MockExpenseService()
         mock.shouldThrow = true
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "10.00"
+        vm.expenseItems[0].amount = "10.00"
 
         await vm.saveExpense()
 
@@ -324,7 +497,7 @@ struct AddExpenseViewModelTests {
     @Test func saveExpenseSetIsSavingToFalseAfterCompletion() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "10.00"
+        vm.expenseItems[0].amount = "10.00"
 
         await vm.saveExpense()
 
@@ -335,37 +508,34 @@ struct AddExpenseViewModelTests {
         let mock = MockExpenseService()
         mock.shouldThrow = true
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "10.00"
+        vm.expenseItems[0].amount = "10.00"
 
         await vm.saveExpense()
 
         #expect(vm.isSaving == false)
     }
 
-    // MARK: - Participant building
-
     @Test func equalSplitBuildsCorrectParticipantCount() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "100.00"
+        vm.expenseItems[0].amount = "100.00"
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
-        vm.splitMethod = .equal
+        vm.expenseItems[0].splitMethod = .equal
 
         await vm.saveExpense()
 
         let participants = mock.lastSplitExpenseRequest?.p_participants
-        // 3 members + current user = 4
         #expect(participants?.count == 4)
     }
 
     @Test func equalSplitSendsOnlyUserIds() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "100.00"
+        vm.expenseItems[0].amount = "100.00"
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
-        vm.splitMethod = .equal
+        vm.expenseItems[0].splitMethod = .equal
 
         await vm.saveExpense()
 
@@ -379,10 +549,10 @@ struct AddExpenseViewModelTests {
     @Test func equalSplitUsesRealUserIds() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "100.00"
+        vm.expenseItems[0].amount = "100.00"
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
-        vm.splitMethod = .equal
+        vm.expenseItems[0].splitMethod = .equal
 
         await vm.saveExpense()
 
@@ -396,7 +566,7 @@ struct AddExpenseViewModelTests {
     @Test func dateFormattingProducesCorrectFormat() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "10.00"
+        vm.expenseItems[0].amount = "10.00"
 
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
@@ -411,13 +581,13 @@ struct AddExpenseViewModelTests {
     @Test func percentageSplitUsesStoredPercentages() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "100.00"
+        vm.expenseItems[0].amount = "100.00"
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
-        vm.splitMethod = .percentage
-        vm.initializeSplits()
+        vm.expenseItems[0].splitMethod = .percentage
+        vm.initializeSplits(for: vm.expenseItems[0].id)
         let aliceId = Self.testUserId.uuidString
-        vm.percentageSplits[aliceId] = "50"
+        vm.expenseItems[0].percentageSplits[aliceId] = "50"
 
         await vm.saveExpense()
 
@@ -429,13 +599,13 @@ struct AddExpenseViewModelTests {
     @Test func exactSplitSendsRawAmounts() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.amount = "100.00"
+        vm.expenseItems[0].amount = "100.00"
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
-        vm.splitMethod = .exact
-        vm.initializeSplits()
+        vm.expenseItems[0].splitMethod = .exact
+        vm.initializeSplits(for: vm.expenseItems[0].id)
         let aliceId = Self.testUserId.uuidString
-        vm.exactSplits[aliceId] = "50"
+        vm.expenseItems[0].exactSplits[aliceId] = "50"
 
         await vm.saveExpense()
 
@@ -444,8 +614,6 @@ struct AddExpenseViewModelTests {
         #expect(aliceParticipant?.amount == 50.0)
         #expect(aliceParticipant?.percentage == nil)
     }
-
-    // MARK: - fetchGroups
 
     @Test func fetchGroupsSetsGroupsOnSuccess() async {
         let mockGroup = MockGroupService()
@@ -498,8 +666,6 @@ struct AddExpenseViewModelTests {
         #expect(mockGroup.lastFetchGroupsUserId == AddExpenseViewModel.currentUserId)
     }
 
-    // MARK: - fetchMembers
-
     @Test func fetchMembersSetsMembersOnSuccess() async {
         let mockGroup = MockGroupService()
         mockGroup.membersToReturn = Self.testMembers
@@ -549,5 +715,46 @@ struct AddExpenseViewModelTests {
         await vm.fetchMembers(for: groupId)
 
         #expect(mockGroup.lastFetchMembersGroupId == groupId)
+    }
+
+    @Test func batchPersonalExpenseIncludesDateAndCurrency() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock)
+        vm.expenseItems[0].amount = "10.00"
+        vm.addExpenseItem()
+        vm.expenseItems[1].amount = "20.00"
+        vm.selectedGroup = nil
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let components = DateComponents(year: 2025, month: 6, day: 1)
+        vm.date = calendar.date(from: components)!
+
+        await vm.saveExpense()
+
+        let expenses = mock.lastBatchPersonalExpenseRequest?.p_expenses ?? []
+        #expect(expenses[0].date == "2025-06-01")
+        #expect(expenses[0].currency == "USD")
+        #expect(expenses[1].date == "2025-06-01")
+        #expect(expenses[1].currency == "USD")
+    }
+
+    @Test func batchSplitExpenseIncludesSharedFields() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock)
+        vm.expenseItems[0].amount = "30.00"
+        vm.expenseItems[0].splitMethod = .equal
+        vm.addExpenseItem()
+        vm.expenseItems[1].amount = "20.00"
+        vm.expenseItems[1].splitMethod = .equal
+        vm.selectedGroup = Self.testGroup
+        vm.members = Self.testMembers
+
+        await vm.saveExpense()
+
+        let request = mock.lastBatchSplitExpenseRequest
+        #expect(request?.p_currency == "USD")
+        #expect(request?.p_expenses[0].participants.count == 4)
+        #expect(request?.p_expenses[1].participants.count == 4)
     }
 }

@@ -1,15 +1,24 @@
 import SwiftUI
 
-// MARK: - Category Picker Sheet
-
 extension AddExpenseView {
+    private var targetItemCategory: ExpenseCategory {
+        guard let targetId = viewModel.categoryPickerTargetItemId,
+              let item = viewModel.expenseItems.first(where: { $0.id == targetId }) else {
+            return .other
+        }
+        return item.selectedCategory
+    }
+
     var categoryPickerSheet: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(ExpenseCategory.allCases) { category in
                         Button {
-                            viewModel.selectedCategory = category
+                            if let targetId = viewModel.categoryPickerTargetItemId,
+                               let index = viewModel.expenseItems.firstIndex(where: { $0.id == targetId }) {
+                                viewModel.expenseItems[index].selectedCategory = category
+                            }
                             viewModel.showCategoryPicker = false
                         } label: {
                             HStack(spacing: SpacingTokens.md) {
@@ -29,7 +38,7 @@ extension AddExpenseView {
 
                                 Spacer()
 
-                                if viewModel.selectedCategory == category {
+                                if targetItemCategory == category {
                                     Image(systemName: "checkmark")
                                         .font(.system(size: 14, weight: .semibold))
                                         .foregroundColor(ColorTokens.textPrimary)

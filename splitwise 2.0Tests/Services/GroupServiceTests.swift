@@ -9,8 +9,6 @@ struct GroupServiceTests {
     @Test func mockServiceDefaultsToNotThrowing() {
         let mock = MockGroupService()
         #expect(mock.shouldThrow == false)
-        #expect(mock.fetchGroupsCallCount == 0)
-        #expect(mock.fetchMembersCallCount == 0)
     }
 
     @Test func mockServiceDefaultsToEmptyResults() {
@@ -34,13 +32,6 @@ struct GroupServiceTests {
 
         #expect(result.count == 1)
         #expect(result[0].name == "Roommates")
-    }
-
-    @Test func fetchGroupsTracksCallCount() async throws {
-        let mock = MockGroupService()
-        _ = try await mock.fetchGroups(for: "user-1")
-        _ = try await mock.fetchGroups(for: "user-2")
-        #expect(mock.fetchGroupsCallCount == 2)
     }
 
     @Test func fetchGroupsTracksLastUserId() async throws {
@@ -78,13 +69,6 @@ struct GroupServiceTests {
 
         #expect(result.count == 1)
         #expect(result[0].profiles.display_name == "Alice")
-    }
-
-    @Test func fetchMembersTracksCallCount() async throws {
-        let mock = MockGroupService()
-        _ = try await mock.fetchMembers(for: "group-1")
-        _ = try await mock.fetchMembers(for: "group-2")
-        #expect(mock.fetchMembersCallCount == 2)
     }
 
     @Test func fetchMembersTracksLastGroupId() async throws {

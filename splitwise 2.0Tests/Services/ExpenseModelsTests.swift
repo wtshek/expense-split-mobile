@@ -75,7 +75,8 @@ struct ExpenseModelsTests {
             p_date: "2025-02-20",
             p_currency: "USD",
             p_split_type: "equal",
-            p_participants: participants
+            p_participants: participants,
+            p_group_id: "group-1"
         )
         let data = try JSONEncoder().encode(request)
         let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
@@ -87,6 +88,7 @@ struct ExpenseModelsTests {
         #expect(json["p_date"] as? String == "2025-02-20")
         #expect(json["p_currency"] as? String == "USD")
         #expect(json["p_split_type"] as? String == "equal")
+        #expect(json["p_group_id"] as? String == "group-1")
 
         let encodedParticipants = json["p_participants"] as? [[String: Any]]
         #expect(encodedParticipants?.count == 2)
@@ -117,10 +119,113 @@ struct ExpenseModelsTests {
             p_date: "2025-01-01",
             p_currency: "USD",
             p_split_type: "equal",
-            p_participants: []
+            p_participants: [],
+            p_group_id: "group-1"
         )
         let data = try JSONEncoder().encode(request)
         let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
-        #expect(json.keys.count == 8)
+        #expect(json.keys.count == 9)
+    }
+
+    @Test func batchPersonalExpenseItemEncodesCorrectly() throws {
+        let item = BatchPersonalExpenseItem(
+            amount: 25.50,
+            category: "Food & Dining",
+            description: "Lunch",
+            date: "2025-03-15",
+            currency: "USD"
+        )
+        let data = try JSONEncoder().encode(item)
+        let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+
+        #expect(json["amount"] as? Double == 25.50)
+        #expect(json["category"] as? String == "Food & Dining")
+        #expect(json["description"] as? String == "Lunch")
+        #expect(json["date"] as? String == "2025-03-15")
+        #expect(json["currency"] as? String == "USD")
+        #expect(json.keys.count == 5)
+    }
+
+    @Test func batchPersonalExpenseRequestEncodesCorrectly() throws {
+        let items = [
+            BatchPersonalExpenseItem(amount: 10.0, category: "Food & Dining", description: "Coffee", date: "2025-03-15", currency: "USD"),
+            BatchPersonalExpenseItem(amount: 20.0, category: "Transportation", description: "Uber", date: "2025-03-15", currency: "USD")
+        ]
+        let request = BatchPersonalExpenseRequest(
+            p_user_id: "abc-123",
+            p_expenses: items
+        )
+        let data = try JSONEncoder().encode(request)
+        let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+
+        #expect(json["p_user_id"] as? String == "abc-123")
+        let expenses = json["p_expenses"] as? [[String: Any]]
+        #expect(expenses?.count == 2)
+        #expect(expenses?[0]["amount"] as? Double == 10.0)
+        #expect(expenses?[0]["category"] as? String == "Food & Dining")
+        #expect(expenses?[1]["amount"] as? Double == 20.0)
+        #expect(json.keys.count == 2)
+    }
+
+    @Test func batchSplitExpenseItemEncodesCorrectly() throws {
+        let participants = [
+            SplitParticipant(user_id: "user-1", percentage: nil, amount: nil),
+            SplitParticipant(user_id: "user-2", percentage: nil, amount: nil)
+        ]
+        let item = BatchSplitExpenseItem(
+            amount: 50.0,
+            category: "Entertainment",
+            description: "Movie",
+            split_type: "equal",
+            participants: participants
+        )
+        let data = try JSONEncoder().encode(item)
+        let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+
+        #expect(json["amount"] as? Double == 50.0)
+        #expect(json["category"] as? String == "Entertainment")
+        #expect(json["description"] as? String == "Movie")
+        #expect(json["split_type"] as? String == "equal")
+        let encodedParticipants = json["participants"] as? [[String: Any]]
+        #expect(encodedParticipants?.count == 2)
+        #expect(json.keys.count == 5)
+    }
+
+    @Test func batchSplitExpenseRequestEncodesCorrectly() throws {
+        let participants1 = [
+            SplitParticipant(user_id: "user-1", percentage: nil, amount: nil),
+            SplitParticipant(user_id: "user-2", percentage: nil, amount: nil)
+        ]
+        let participants2 = [
+            SplitParticipant(user_id: "user-1", percentage: 60.0, amount: nil),
+            SplitParticipant(user_id: "user-2", percentage: 40.0, amount: nil)
+        ]
+        let items = [
+            BatchSplitExpenseItem(amount: 30.0, category: "Food & Dining", description: "Dinner", split_type: "equal", participants: participants1),
+            BatchSplitExpenseItem(amount: 15.0, category: "Entertainment", description: "Dessert", split_type: "percentage", participants: participants2)
+        ]
+        let request = BatchSplitExpenseRequest(
+            p_user_id: "abc-123",
+            p_date: "2025-03-15",
+            p_currency: "USD",
+            p_group_id: "group-1",
+            p_expenses: items
+        )
+        let data = try JSONEncoder().encode(request)
+        let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+
+        #expect(json["p_user_id"] as? String == "abc-123")
+        #expect(json["p_date"] as? String == "2025-03-15")
+        #expect(json["p_currency"] as? String == "USD")
+        #expect(json["p_group_id"] as? String == "group-1")
+        let expenses = json["p_expenses"] as? [[String: Any]]
+        #expect(expenses?.count == 2)
+        #expect(expenses?[0]["amount"] as? Double == 30.0)
+        #expect(expenses?[0]["split_type"] as? String == "equal")
+        #expect(expenses?[1]["split_type"] as? String == "percentage")
+        let item2Participants = expenses?[1]["participants"] as? [[String: Any]]
+        #expect(item2Participants?.count == 2)
+        #expect(item2Participants?[0]["percentage"] as? Double == 60.0)
+        #expect(json.keys.count == 5)
     }
 }

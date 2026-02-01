@@ -26,3 +26,32 @@ nonisolated struct SplitExpenseRequest: Codable, Sendable {
     let p_participants: [SplitParticipant]
     let p_group_id: String
 }
+
+nonisolated struct BatchPersonalExpenseItem: Codable, Sendable {
+    let amount: Double
+    let category: String
+    let description: String
+    let date: String
+    let currency: String
+}
+
+nonisolated struct BatchPersonalExpenseRequest: Codable, Sendable {
+    let p_user_id: String
+    let p_expenses: [BatchPersonalExpenseItem]
+}
+
+nonisolated struct BatchSplitExpenseItem: Codable, Sendable {
+    let amount: Double
+    let category: String
+    let description: String
+    let split_type: String
+    let participants: [SplitParticipant]
+}
+
+nonisolated struct BatchSplitExpenseRequest: Codable, Sendable {
+    let p_user_id: String
+    let p_date: String
+    let p_currency: String
+    let p_group_id: String
+    let p_expenses: [BatchSplitExpenseItem]
+}

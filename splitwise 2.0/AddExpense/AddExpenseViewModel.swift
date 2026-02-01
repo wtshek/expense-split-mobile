@@ -5,17 +5,13 @@ import Combine
 class AddExpenseViewModel: ObservableObject {
     static let currentUserId = "b2c3d4e5-f6a7-8901-bcde-f12345678901"
 
-    @Published var amount: String = ""
+    @Published var expenseItems: [ExpenseItem] = [ExpenseItem()]
     @Published var date: Date = Date()
-    @Published var selectedCategory: ExpenseCategory = .other
     @Published var selectedGroup: GroupResponse? = nil
-    @Published var splitMethod: SplitMethod = .equal
-    @Published var note: String = ""
     @Published var showCategoryPicker: Bool = false
     @Published var showGroupPicker: Bool = false
-    @Published var showSplitDetails: Bool = false
-    @Published var percentageSplits: [String: String] = [:]
-    @Published var exactSplits: [String: String] = [:]
+    @Published var categoryPickerTargetItemId: UUID? = nil
+    @Published var splitPickerTargetItemId: UUID? = nil
     @Published var isSaving: Bool = false
     @Published var errorMessage: String? = nil
     @Published var showError: Bool = false
@@ -37,16 +33,18 @@ class AddExpenseViewModel: ObservableObject {
     }
 
     var isValid: Bool {
-        guard let value = Double(amount), value > 0 else { return false }
-        return true
+        expenseItems.allSatisfy { item in
+            guard let value = Double(item.amount), value > 0 else { return false }
+            return true
+        }
     }
 
     var isGroupExpense: Bool {
         selectedGroup != nil
     }
 
-    var categoryDisplayName: String {
-        selectedCategory.displayName
+    var canRemoveItem: Bool {
+        expenseItems.count > 1
     }
 
     var groupDisplayName: String {
@@ -62,10 +60,20 @@ class AddExpenseViewModel: ObservableObject {
         return ["You"] + otherMembers
     }
 
-    func initializeSplits() {
+    func addExpenseItem() {
+        expenseItems.append(ExpenseItem())
+    }
+
+    func removeExpenseItem(id: UUID) {
+        guard expenseItems.count > 1 else { return }
+        expenseItems.removeAll { $0.id == id }
+    }
+
+    func initializeSplits(for itemId: UUID) {
+        guard let index = expenseItems.firstIndex(where: { $0.id == itemId }) else { return }
         guard selectedGroup != nil else {
-            percentageSplits = [:]
-            exactSplits = [:]
+            expenseItems[index].percentageSplits = [:]
+            expenseItems[index].exactSplits = [:]
             return
         }
         var pct: [String: String] = [:]
@@ -75,8 +83,14 @@ class AddExpenseViewModel: ObservableObject {
             pct[key] = ""
             exact[key] = ""
         }
-        percentageSplits = pct
-        exactSplits = exact
+        expenseItems[index].percentageSplits = pct
+        expenseItems[index].exactSplits = exact
+    }
+
+    func initializeSplitsForAllItems() {
+        for item in expenseItems {
+            initializeSplits(for: item.id)
+        }
     }
 
     func fetchGroups() async {
@@ -108,35 +122,93 @@ class AddExpenseViewModel: ObservableObject {
         defer { isSaving = false }
 
         do {
+            let isBatch = expenseItems.count > 1
+
             if isGroupExpense {
-                let request = SplitExpenseRequest(
-                    p_user_id: Self.currentUserId,
-                    p_amount: Double(amount) ?? 0,
-                    p_category: selectedCategory.apiName,
-                    p_description: "",
-                    p_date: formatDate(date),
-                    p_currency: "USD",
-                    p_split_type: splitMethod.apiName,
-                    p_participants: buildParticipants(),
-                    p_group_id: selectedGroup!.id.uuidString
-                )
-                try await expenseService.addExpenseWithSplit(request)
+                if isBatch {
+                    try await saveBatchGroupExpense()
+                } else {
+                    try await saveSingleGroupExpense()
+                }
             } else {
-                let request = PersonalExpenseRequest(
-                    p_user_id: Self.currentUserId,
-                    p_amount: Double(amount) ?? 0,
-                    p_category: selectedCategory.apiName,
-                    p_description: "",
-                    p_date: formatDate(date),
-                    p_currency: "USD"
-                )
-                try await expenseService.addPersonalExpense(request)
+                if isBatch {
+                    try await saveBatchPersonalExpense()
+                } else {
+                    try await saveSinglePersonalExpense()
+                }
             }
             didSave = true
         } catch {
             errorMessage = error.localizedDescription
             showError = true
         }
+    }
+
+    private func saveSinglePersonalExpense() async throws {
+        let item = expenseItems[0]
+        let request = PersonalExpenseRequest(
+            p_user_id: Self.currentUserId,
+            p_amount: Double(item.amount) ?? 0,
+            p_category: item.selectedCategory.apiName,
+            p_description: item.note,
+            p_date: formatDate(date),
+            p_currency: "USD"
+        )
+        try await expenseService.addPersonalExpense(request)
+    }
+
+    private func saveSingleGroupExpense() async throws {
+        let item = expenseItems[0]
+        let request = SplitExpenseRequest(
+            p_user_id: Self.currentUserId,
+            p_amount: Double(item.amount) ?? 0,
+            p_category: item.selectedCategory.apiName,
+            p_description: item.note,
+            p_date: formatDate(date),
+            p_currency: "USD",
+            p_split_type: item.splitMethod.apiName,
+            p_participants: buildParticipants(for: item),
+            p_group_id: selectedGroup!.id.uuidString
+        )
+        try await expenseService.addExpenseWithSplit(request)
+    }
+
+    private func saveBatchPersonalExpense() async throws {
+        let dateStr = formatDate(date)
+        let items = expenseItems.map { item in
+            BatchPersonalExpenseItem(
+                amount: Double(item.amount) ?? 0,
+                category: item.selectedCategory.apiName,
+                description: item.note,
+                date: dateStr,
+                currency: "USD"
+            )
+        }
+        let request = BatchPersonalExpenseRequest(
+            p_user_id: Self.currentUserId,
+            p_expenses: items
+        )
+        try await expenseService.addPersonalExpensesBatch(request)
+    }
+
+    private func saveBatchGroupExpense() async throws {
+        let items = expenseItems.map { item in
+            BatchSplitExpenseItem(
+                amount: Double(item.amount) ?? 0,
+                category: item.selectedCategory.apiName,
+                description: item.note,
+                split_type: item.splitMethod.apiName,
+                participants: buildParticipants(for: item)
+            )
+        }
+        let request = BatchSplitExpenseRequest(
+            p_user_id: Self.currentUserId,
+            p_date: formatDate(date),
+            p_currency: "USD",
+            p_group_id: selectedGroup!.id.uuidString,
+            p_expenses: items
+        )
+        try await expenseService.addExpensesWithSplitBatch(request)
     }
 
     private func formatDate(_ date: Date) -> String {
@@ -146,7 +218,7 @@ class AddExpenseViewModel: ObservableObject {
         return formatter.string(from: date)
     }
 
-    private func buildParticipants() -> [SplitParticipant] {
+    private func buildParticipants(for item: ExpenseItem) -> [SplitParticipant] {
         guard selectedGroup != nil else { return [] }
         let currentId = UUID(uuidString: Self.currentUserId)
         let memberIds = members
@@ -154,19 +226,19 @@ class AddExpenseViewModel: ObservableObject {
             .map { $0.user_id.uuidString }
         let allIds = [Self.currentUserId] + memberIds
 
-        switch splitMethod {
+        switch item.splitMethod {
         case .equal:
             return allIds.map { userId in
                 SplitParticipant(user_id: userId, percentage: nil, amount: nil)
             }
         case .percentage:
             return memberIds.map { userId in
-                let pct = Double(percentageSplits[userId] ?? "0") ?? 0
+                let pct = Double(item.percentageSplits[userId] ?? "0") ?? 0
                 return SplitParticipant(user_id: userId, percentage: pct, amount: nil)
             }
         case .exact:
             return memberIds.map { userId in
-                let exactAmount = Double(exactSplits[userId] ?? "0") ?? 0
+                let exactAmount = Double(item.exactSplits[userId] ?? "0") ?? 0
                 return SplitParticipant(user_id: userId, percentage: nil, amount: exactAmount)
             }
         }

@@ -8,9 +8,18 @@ struct AddExpenseView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollView {
-                    VStack(spacing: SpacingTokens.xxl) {
-                        amountSection
-                        formSection
+                    VStack(spacing: 0) {
+                        groupRow
+                        Divider().padding(.leading, SpacingTokens.section)
+                        dateRow
+
+                        ForEach(Array(viewModel.expenseItems.enumerated()), id: \.element.id) { index, item in
+                            Divider().padding(.leading, SpacingTokens.section)
+                            expenseItemSection(for: item, index: index)
+                        }
+
+                        Divider().padding(.leading, SpacingTokens.section)
+                        addMoreButton
                     }
                     .padding(.top, SpacingTokens.lg)
                     .padding(.bottom, SpacingTokens.xxxl)
@@ -53,84 +62,6 @@ struct AddExpenseView: View {
         }
     }
 
-    // MARK: - Amount Section
-
-    private var amountSection: some View {
-        HStack(alignment: .firstTextBaseline, spacing: SpacingTokens.xs) {
-            Text("$")
-                .font(TypographyTokens.displayLarge.font)
-                .tracking(TypographyTokens.displayLarge.tracking)
-                .foregroundColor(viewModel.amount.isEmpty ? ColorTokens.textDisabled : ColorTokens.textPrimary)
-
-            TextField("0.00", text: $viewModel.amount)
-                .font(TypographyTokens.displayLarge.font)
-                .tracking(TypographyTokens.displayLarge.tracking)
-                .foregroundColor(ColorTokens.textPrimary)
-                .keyboardType(.decimalPad)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, SpacingTokens.xl)
-    }
-
-    // MARK: - Form Section
-
-    private var formSection: some View {
-        VStack(spacing: 0) {
-            categoryRow
-            Divider().padding(.leading, SpacingTokens.section)
-            groupRow
-            Divider().padding(.leading, SpacingTokens.section)
-            splitRow
-            if viewModel.isGroupExpense {
-                splitDetailsSection
-            }
-            Divider().padding(.leading, SpacingTokens.section)
-            dateRow
-            Divider().padding(.leading, SpacingTokens.section)
-            noteRow
-        }
-    }
-
-    // MARK: - Category Row
-
-    private var categoryRow: some View {
-        Button {
-            viewModel.showCategoryPicker = true
-        } label: {
-            HStack(spacing: SpacingTokens.md) {
-                ZStack {
-                    Circle()
-                        .fill(ColorTokens.gray200)
-                        .frame(width: 36, height: 36)
-                    Image(systemName: viewModel.selectedCategory.iconName)
-                        .font(.system(size: 16))
-                        .foregroundColor(ColorTokens.textSecondary)
-                }
-
-                Text("Category")
-                    .font(TypographyTokens.bodyLarge.font)
-                    .tracking(TypographyTokens.bodyLarge.tracking)
-                    .foregroundColor(ColorTokens.textSecondary)
-
-                Spacer()
-
-                Text(viewModel.categoryDisplayName)
-                    .font(TypographyTokens.bodyLarge.font)
-                    .tracking(TypographyTokens.bodyLarge.tracking)
-                    .foregroundColor(ColorTokens.textPrimary)
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(ColorTokens.textTertiary)
-            }
-            .padding(.horizontal, SpacingTokens.lg)
-            .padding(.vertical, SpacingTokens.md)
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Group Row
-
     private var groupRow: some View {
         Button {
             viewModel.showGroupPicker = true
@@ -163,64 +94,6 @@ struct AddExpenseView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - Split Row
-
-    private var splitRow: some View {
-        Group {
-            if viewModel.isGroupExpense {
-                Button {
-                    withAnimation(.easeInOut(duration: AnimationTokens.Duration.normal)) {
-                        viewModel.showSplitDetails.toggle()
-                    }
-                } label: {
-                    HStack(spacing: SpacingTokens.md) {
-                        Image(systemName: "divide")
-                            .font(.system(size: 16))
-                            .foregroundColor(ColorTokens.textSecondary)
-                            .frame(width: 36, height: 36)
-
-                        Text("Split")
-                            .font(TypographyTokens.bodyLarge.font)
-                            .tracking(TypographyTokens.bodyLarge.tracking)
-                            .foregroundColor(ColorTokens.textSecondary)
-
-                        Spacer()
-
-                        Text(viewModel.splitMethod.displayName)
-                            .font(TypographyTokens.bodyLarge.font)
-                            .tracking(TypographyTokens.bodyLarge.tracking)
-                            .foregroundColor(ColorTokens.textPrimary)
-
-                        Image(systemName: viewModel.showSplitDetails ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(ColorTokens.textTertiary)
-                    }
-                    .padding(.horizontal, SpacingTokens.lg)
-                    .padding(.vertical, SpacingTokens.md)
-                }
-                .buttonStyle(.plain)
-            } else {
-                HStack(spacing: SpacingTokens.md) {
-                    Image(systemName: "person.fill")
-                        .font(.system(size: 16))
-                        .foregroundColor(ColorTokens.textSecondary)
-                        .frame(width: 36, height: 36)
-
-                    Text("Personal expense")
-                        .font(TypographyTokens.bodyLarge.font)
-                        .tracking(TypographyTokens.bodyLarge.tracking)
-                        .foregroundColor(ColorTokens.textSecondary)
-
-                    Spacer()
-                }
-                .padding(.horizontal, SpacingTokens.lg)
-                .padding(.vertical, SpacingTokens.md)
-            }
-        }
-    }
-
-    // MARK: - Date Row
-
     private var dateRow: some View {
         HStack(spacing: SpacingTokens.md) {
             Image(systemName: "calendar")
@@ -247,31 +120,28 @@ struct AddExpenseView: View {
         .padding(.vertical, SpacingTokens.sm)
     }
 
-    // MARK: - Note Row
+    private var addMoreButton: some View {
+        Button {
+            viewModel.addExpenseItem()
+        } label: {
+            HStack(spacing: SpacingTokens.md) {
+                Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 16))
+                    .foregroundColor(ColorTokens.primaryMain)
+                    .frame(width: 36, height: 36)
 
-    private var noteRow: some View {
-        HStack(spacing: SpacingTokens.md) {
-            Image(systemName: "note.text")
-                .font(.system(size: 16))
-                .foregroundColor(ColorTokens.textSecondary)
-                .frame(width: 36, height: 36)
+                Text("Add another expense")
+                    .font(TypographyTokens.bodyLarge.font)
+                    .tracking(TypographyTokens.bodyLarge.tracking)
+                    .foregroundColor(ColorTokens.primaryMain)
 
-            Text("Note")
-                .font(TypographyTokens.bodyLarge.font)
-                .tracking(TypographyTokens.bodyLarge.tracking)
-                .foregroundColor(ColorTokens.textSecondary)
-
-            TextField("Add a note", text: $viewModel.note)
-                .font(TypographyTokens.bodyLarge.font)
-                .tracking(TypographyTokens.bodyLarge.tracking)
-                .foregroundColor(ColorTokens.textPrimary)
-                .multilineTextAlignment(.trailing)
+                Spacer()
+            }
+            .padding(.horizontal, SpacingTokens.lg)
+            .padding(.vertical, SpacingTokens.md)
         }
-        .padding(.horizontal, SpacingTokens.lg)
-        .padding(.vertical, SpacingTokens.md)
+        .buttonStyle(.plain)
     }
-
-    // MARK: - Save Button
 
     private var saveButton: some View {
         Button {
