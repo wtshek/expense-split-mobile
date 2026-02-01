@@ -3,7 +3,7 @@ import Combine
 
 @MainActor
 class AddExpenseViewModel: ObservableObject {
-    static let currentUserId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+    static let currentUserId = "b2c3d4e5-f6a7-8901-bcde-f12345678901"
 
     @Published var expenseName: String = ""
     @Published var amount: String = ""
@@ -119,7 +119,8 @@ class AddExpenseViewModel: ObservableObject {
                     p_date: formatDate(date),
                     p_currency: "USD",
                     p_split_type: splitMethod.apiName,
-                    p_participants: buildParticipants()
+                    p_participants: buildParticipants(),
+                    p_group_id: selectedGroup!.id.uuidString
                 )
                 try await expenseService.addExpenseWithSplit(request)
             } else {

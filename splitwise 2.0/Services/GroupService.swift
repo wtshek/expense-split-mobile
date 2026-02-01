@@ -15,23 +15,7 @@ struct SupabaseGroupService: GroupServiceProtocol {
             .execute()
             .value
 
-        let memberGroups = memberships.map(\.groups)
-
-        let createdGroups: [GroupResponse] = try await supabase
-            .from("groups")
-            .select("id, name, description")
-            .eq("created_by", value: userId)
-            .execute()
-            .value
-
-        var seen = Set<UUID>()
-        var result: [GroupResponse] = []
-        for group in memberGroups + createdGroups {
-            if seen.insert(group.id).inserted {
-                result.append(group)
-            }
-        }
-        return result
+        return memberships.map(\.groups)
     }
 
     func fetchMembers(for groupId: String) async throws -> [GroupMemberResponse] {
@@ -52,21 +36,17 @@ final class MockGroupService: GroupServiceProtocol, @unchecked Sendable {
     var shouldThrow = false
     var groupsToReturn: [GroupResponse] = []
     var membersToReturn: [GroupMemberResponse] = []
-    var fetchGroupsCallCount = 0
-    var fetchMembersCallCount = 0
     var lastFetchGroupsUserId: String?
     var lastFetchMembersGroupId: String?
 
     func fetchGroups(for userId: String) async throws -> [GroupResponse] {
         if shouldThrow { throw MockGroupServiceError.forced }
-        fetchGroupsCallCount += 1
         lastFetchGroupsUserId = userId
         return groupsToReturn
     }
 
     func fetchMembers(for groupId: String) async throws -> [GroupMemberResponse] {
         if shouldThrow { throw MockGroupServiceError.forced }
-        fetchMembersCallCount += 1
         lastFetchMembersGroupId = groupId
         return membersToReturn
     }

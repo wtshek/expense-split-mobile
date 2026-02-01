@@ -272,7 +272,7 @@ struct AddExpenseViewModelTests {
     }
 
     @Test func currentUserIdIsHardcoded() {
-        #expect(AddExpenseViewModel.currentUserId == "a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+        #expect(AddExpenseViewModel.currentUserId == "b2c3d4e5-f6a7-8901-bcde-f12345678901")
     }
 
     // MARK: - saveExpense
@@ -313,6 +313,7 @@ struct AddExpenseViewModelTests {
         #expect(mock.lastSplitExpenseRequest?.p_split_type == "equal")
         #expect(mock.lastSplitExpenseRequest?.p_user_id == AddExpenseViewModel.currentUserId)
         #expect(mock.lastSplitExpenseRequest?.p_amount == 60.0)
+        #expect(mock.lastSplitExpenseRequest?.p_group_id == Self.testGroupId.uuidString)
     }
 
     @Test func saveExpenseSetsDidSaveOnSuccess() async {

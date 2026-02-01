@@ -66,7 +66,7 @@ extension AddExpenseView {
                         .font(TypographyTokens.bodyLarge.font)
                         .tracking(TypographyTokens.bodyLarge.tracking)
                         .foregroundColor(ColorTokens.textPrimary)
-                        .frame(width: 80, alignment: .leading)
+                        .frame(width: 120, alignment: .leading)
 
                     TextField("0", text: percentageBinding(for: entry.id))
                         .font(TypographyTokens.bodyLarge.font)
@@ -97,7 +97,7 @@ extension AddExpenseView {
                         .font(TypographyTokens.bodyLarge.font)
                         .tracking(TypographyTokens.bodyLarge.tracking)
                         .foregroundColor(ColorTokens.textPrimary)
-                        .frame(width: 80, alignment: .leading)
+                        .frame(width: 120, alignment: .leading)
 
                     HStack(spacing: SpacingTokens.xxs) {
                         Text("$")

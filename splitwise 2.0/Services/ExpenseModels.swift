@@ -24,4 +24,5 @@ nonisolated struct SplitExpenseRequest: Codable, Sendable {
     let p_currency: String
     let p_split_type: String
     let p_participants: [SplitParticipant]
+    let p_group_id: String
 }
