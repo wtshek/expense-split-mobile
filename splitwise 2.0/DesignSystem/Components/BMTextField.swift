@@ -1,0 +1,37 @@
+import SwiftUI
+
+enum BMTextFieldConfig {
+    static let borderRadius: CGFloat = BorderRadiusTokens.md
+    static let paddingVertical: CGFloat = SpacingTokens.md
+    static let paddingHorizontal: CGFloat = SpacingTokens.lg
+    static let borderWidth: CGFloat = 1
+}
+
+struct BMTextField: View {
+    let placeholder: String
+    @Binding var text: String
+    @FocusState private var isFocused: Bool
+
+    init(_ placeholder: String, text: Binding<String>) {
+        self.placeholder = placeholder
+        self._text = text
+    }
+
+    var body: some View {
+        TextField(placeholder, text: $text)
+            .font(TypographyTokens.bodyLarge.font)
+            .tracking(TypographyTokens.bodyLarge.tracking)
+            .padding(.vertical, BMTextFieldConfig.paddingVertical)
+            .padding(.horizontal, BMTextFieldConfig.paddingHorizontal)
+            .background(ColorTokens.backgroundSecondary)
+            .cornerRadius(BMTextFieldConfig.borderRadius)
+            .overlay(
+                RoundedRectangle(cornerRadius: BMTextFieldConfig.borderRadius)
+                    .stroke(
+                        isFocused ? ColorTokens.primaryMain : ColorTokens.gray200,
+                        lineWidth: BMTextFieldConfig.borderWidth
+                    )
+            )
+            .focused($isFocused)
+    }
+}
