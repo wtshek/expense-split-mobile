@@ -43,11 +43,6 @@ struct AddExpenseViewModelTests {
 
     // MARK: - Default state
 
-    @Test func defaultExpenseNameIsEmpty() {
-        let vm = makeViewModel()
-        #expect(vm.expenseName == "")
-    }
-
     @Test func defaultAmountIsEmpty() {
         let vm = makeViewModel()
         #expect(vm.amount == "")
@@ -116,37 +111,26 @@ struct AddExpenseViewModelTests {
 
     // MARK: - Validation
 
-    @Test func isValidReturnsFalseWhenNameIsEmpty() {
-        let vm = makeViewModel()
-        vm.expenseName = ""
-        vm.amount = "10.00"
-        #expect(vm.isValid == false)
-    }
-
     @Test func isValidReturnsFalseWhenAmountIsEmpty() {
         let vm = makeViewModel()
-        vm.expenseName = "Lunch"
         vm.amount = ""
         #expect(vm.isValid == false)
     }
 
     @Test func isValidReturnsFalseWhenAmountIsZero() {
         let vm = makeViewModel()
-        vm.expenseName = "Lunch"
         vm.amount = "0"
         #expect(vm.isValid == false)
     }
 
     @Test func isValidReturnsFalseWhenAmountIsNonNumeric() {
         let vm = makeViewModel()
-        vm.expenseName = "Lunch"
         vm.amount = "abc"
         #expect(vm.isValid == false)
     }
 
     @Test func isValidReturnsTrueWhenValid() {
         let vm = makeViewModel()
-        vm.expenseName = "Lunch"
         vm.amount = "25.50"
         #expect(vm.isValid == true)
     }
@@ -280,7 +264,6 @@ struct AddExpenseViewModelTests {
     @Test func savePersonalExpenseCallsAddPersonalExpense() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Lunch"
         vm.amount = "25.50"
         vm.selectedCategory = .foodAndDining
         vm.selectedGroup = nil
@@ -292,14 +275,13 @@ struct AddExpenseViewModelTests {
         #expect(mock.lastPersonalExpenseRequest?.p_user_id == AddExpenseViewModel.currentUserId)
         #expect(mock.lastPersonalExpenseRequest?.p_amount == 25.50)
         #expect(mock.lastPersonalExpenseRequest?.p_category == "Food & Dining")
-        #expect(mock.lastPersonalExpenseRequest?.p_description == "Lunch")
+        #expect(mock.lastPersonalExpenseRequest?.p_description == "")
         #expect(mock.lastPersonalExpenseRequest?.p_currency == "USD")
     }
 
     @Test func saveGroupExpenseCallsAddExpenseWithSplit() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Movie"
         vm.amount = "60.00"
         vm.selectedCategory = .entertainment
         vm.selectedGroup = Self.testGroup
@@ -319,7 +301,6 @@ struct AddExpenseViewModelTests {
     @Test func saveExpenseSetsDidSaveOnSuccess() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Test"
         vm.amount = "10.00"
 
         await vm.saveExpense()
@@ -331,7 +312,6 @@ struct AddExpenseViewModelTests {
         let mock = MockExpenseService()
         mock.shouldThrow = true
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Test"
         vm.amount = "10.00"
 
         await vm.saveExpense()
@@ -344,7 +324,6 @@ struct AddExpenseViewModelTests {
     @Test func saveExpenseSetIsSavingToFalseAfterCompletion() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Test"
         vm.amount = "10.00"
 
         await vm.saveExpense()
@@ -356,7 +335,6 @@ struct AddExpenseViewModelTests {
         let mock = MockExpenseService()
         mock.shouldThrow = true
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Test"
         vm.amount = "10.00"
 
         await vm.saveExpense()
@@ -369,7 +347,6 @@ struct AddExpenseViewModelTests {
     @Test func equalSplitBuildsCorrectParticipantCount() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Dinner"
         vm.amount = "100.00"
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
@@ -385,7 +362,6 @@ struct AddExpenseViewModelTests {
     @Test func equalSplitSendsOnlyUserIds() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Dinner"
         vm.amount = "100.00"
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
@@ -403,7 +379,6 @@ struct AddExpenseViewModelTests {
     @Test func equalSplitUsesRealUserIds() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Dinner"
         vm.amount = "100.00"
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
@@ -421,7 +396,6 @@ struct AddExpenseViewModelTests {
     @Test func dateFormattingProducesCorrectFormat() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Test"
         vm.amount = "10.00"
 
         var calendar = Calendar(identifier: .gregorian)
@@ -437,7 +411,6 @@ struct AddExpenseViewModelTests {
     @Test func percentageSplitUsesStoredPercentages() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Dinner"
         vm.amount = "100.00"
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
@@ -456,7 +429,6 @@ struct AddExpenseViewModelTests {
     @Test func exactSplitSendsRawAmounts() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
-        vm.expenseName = "Dinner"
         vm.amount = "100.00"
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers

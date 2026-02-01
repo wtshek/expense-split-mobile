@@ -48,9 +48,7 @@ extension AddExpenseView {
             }
             .background(ColorTokens.backgroundPrimary)
             .navigationTitle("Category")
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") {

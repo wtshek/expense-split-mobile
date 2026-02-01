@@ -56,30 +56,20 @@ struct AddExpenseView: View {
     // MARK: - Amount Section
 
     private var amountSection: some View {
-        VStack(spacing: SpacingTokens.lg) {
-            HStack(alignment: .firstTextBaseline, spacing: SpacingTokens.xs) {
-                Text("$")
-                    .font(TypographyTokens.displayLarge.font)
-                    .tracking(TypographyTokens.displayLarge.tracking)
-                    .foregroundColor(viewModel.amount.isEmpty ? ColorTokens.textDisabled : ColorTokens.textPrimary)
+        HStack(alignment: .firstTextBaseline, spacing: SpacingTokens.xs) {
+            Text("$")
+                .font(TypographyTokens.displayLarge.font)
+                .tracking(TypographyTokens.displayLarge.tracking)
+                .foregroundColor(viewModel.amount.isEmpty ? ColorTokens.textDisabled : ColorTokens.textPrimary)
 
-                TextField("0.00", text: $viewModel.amount)
-                    .font(TypographyTokens.displayLarge.font)
-                    .tracking(TypographyTokens.displayLarge.tracking)
-                    .foregroundColor(ColorTokens.textPrimary)
-                    #if os(iOS)
-                    .keyboardType(.decimalPad)
-                    #endif
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, SpacingTokens.xl)
-
-            TextField("Description", text: $viewModel.expenseName)
-                .font(TypographyTokens.headlineLarge.font)
-                .tracking(TypographyTokens.headlineLarge.tracking)
+            TextField("0.00", text: $viewModel.amount)
+                .font(TypographyTokens.displayLarge.font)
+                .tracking(TypographyTokens.displayLarge.tracking)
                 .foregroundColor(ColorTokens.textPrimary)
-                .padding(.horizontal, SpacingTokens.xl)
+                .keyboardType(.decimalPad)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, SpacingTokens.xl)
     }
 
     // MARK: - Form Section

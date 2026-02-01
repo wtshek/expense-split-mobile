@@ -5,7 +5,6 @@ import Combine
 class AddExpenseViewModel: ObservableObject {
     static let currentUserId = "b2c3d4e5-f6a7-8901-bcde-f12345678901"
 
-    @Published var expenseName: String = ""
     @Published var amount: String = ""
     @Published var date: Date = Date()
     @Published var selectedCategory: ExpenseCategory = .other
@@ -38,7 +37,6 @@ class AddExpenseViewModel: ObservableObject {
     }
 
     var isValid: Bool {
-        guard !expenseName.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
         guard let value = Double(amount), value > 0 else { return false }
         return true
     }
@@ -115,7 +113,7 @@ class AddExpenseViewModel: ObservableObject {
                     p_user_id: Self.currentUserId,
                     p_amount: Double(amount) ?? 0,
                     p_category: selectedCategory.apiName,
-                    p_description: expenseName,
+                    p_description: "",
                     p_date: formatDate(date),
                     p_currency: "USD",
                     p_split_type: splitMethod.apiName,
@@ -128,7 +126,7 @@ class AddExpenseViewModel: ObservableObject {
                     p_user_id: Self.currentUserId,
                     p_amount: Double(amount) ?? 0,
                     p_category: selectedCategory.apiName,
-                    p_description: expenseName,
+                    p_description: "",
                     p_date: formatDate(date),
                     p_currency: "USD"
                 )

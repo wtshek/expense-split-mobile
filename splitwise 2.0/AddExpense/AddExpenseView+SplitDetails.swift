@@ -72,9 +72,7 @@ extension AddExpenseView {
                         .font(TypographyTokens.bodyLarge.font)
                         .tracking(TypographyTokens.bodyLarge.tracking)
                         .foregroundColor(ColorTokens.textPrimary)
-                        #if os(iOS)
                         .keyboardType(.decimalPad)
-                        #endif
                         .multilineTextAlignment(.trailing)
                         .padding(.horizontal, SpacingTokens.md)
                         .padding(.vertical, SpacingTokens.sm)
@@ -108,9 +106,7 @@ extension AddExpenseView {
                             .font(TypographyTokens.bodyLarge.font)
                             .tracking(TypographyTokens.bodyLarge.tracking)
                             .foregroundColor(ColorTokens.textPrimary)
-                            #if os(iOS)
                             .keyboardType(.decimalPad)
-                            #endif
                             .multilineTextAlignment(.trailing)
                     }
                     .padding(.horizontal, SpacingTokens.md)
