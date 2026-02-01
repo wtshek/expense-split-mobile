@@ -6,12 +6,18 @@
 //
 
 import SwiftUI
+import Supabase
 
 @main
 struct splitwise_2_0App: App {
     var body: some Scene {
         WindowGroup {
-            ExpenseListView()
+            AuthRootView()
+                .onOpenURL { url in
+                    Task {
+                        try? await supabase.auth.session(from: url)
+                    }
+                }
         }
     }
 }
