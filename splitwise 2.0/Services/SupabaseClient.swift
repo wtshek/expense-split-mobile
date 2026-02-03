@@ -6,7 +6,9 @@ let supabase = SupabaseClient(
     supabaseKey: SupabaseConfig.supabaseAnonKey,
     options: .init(
         auth: .init(
-            redirectToURL: URL(string: "WT-Shek.splitwise-2-0://auth-callback")
+            storage: KeychainLocalStorage(service: "WT-Shek.splitwise-2-0"),
+            redirectToURL: URL(string: "WT-Shek.splitwise-2-0://auth-callback"),
+            emitLocalSessionAsInitialSession: true
         )
     )
 )

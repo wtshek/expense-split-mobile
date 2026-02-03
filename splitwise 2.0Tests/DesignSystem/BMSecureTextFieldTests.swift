@@ -24,4 +24,8 @@ struct BMSecureTextFieldTests {
     @Test func configIconSize() {
         #expect(BMSecureTextFieldConfig.iconSize == IconTokens.md)
     }
+
+    @Test func configErrorSpacing() {
+        #expect(BMSecureTextFieldConfig.errorSpacing == SpacingTokens.xs)
+    }
 }

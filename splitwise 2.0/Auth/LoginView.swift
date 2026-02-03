@@ -33,7 +33,7 @@ struct LoginView: View {
                 HStack {
                     Spacer()
                     Button {
-                        // Forgot password action
+                        viewModel.showForgotPassword = true
                     } label: {
                         Text("Forgot password?")
                             .font(TypographyTokens.bodyMedium.font)
@@ -127,4 +127,12 @@ struct LoginView: View {
             }
         }
     }
+}
+
+#Preview {
+    @Previewable @State var showSignUp = true
+    LoginView(
+        viewModel: AuthViewModel(authService: MockAuthService()),
+        showSignUp: $showSignUp
+    )
 }

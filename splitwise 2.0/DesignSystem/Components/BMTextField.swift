@@ -5,6 +5,7 @@ enum BMTextFieldConfig {
     static let paddingVertical: CGFloat = SpacingTokens.md
     static let paddingHorizontal: CGFloat = SpacingTokens.lg
     static let borderWidth: CGFloat = 1
+    static let textColor: Color = ColorTokens.textPrimary
 }
 
 struct BMTextField: View {
@@ -21,6 +22,7 @@ struct BMTextField: View {
         TextField(placeholder, text: $text)
             .font(TypographyTokens.bodyLarge.font)
             .tracking(TypographyTokens.bodyLarge.tracking)
+            .foregroundColor(BMTextFieldConfig.textColor)
             .padding(.vertical, BMTextFieldConfig.paddingVertical)
             .padding(.horizontal, BMTextFieldConfig.paddingHorizontal)
             .background(ColorTokens.backgroundSecondary)

@@ -3,6 +3,7 @@ import SwiftUI
 struct SignUpView: View {
     @ObservedObject var viewModel: AuthViewModel
     @Binding var showSignUp: Bool
+    @State private var passwordFieldTouched: Bool = false
 
     var body: some View {
         ScrollView {
@@ -28,7 +29,16 @@ struct SignUpView: View {
                     .textContentType(.emailAddress)
                     .autocapitalization(.none)
 
-                BMSecureTextField("Password", text: $viewModel.password)
+                BMSecureTextField(
+                    "Password",
+                    text: $viewModel.password,
+                    errorMessage: passwordFieldTouched ? viewModel.passwordValidationError : nil,
+                    onFocusChange: { focused in
+                        if !focused {
+                            passwordFieldTouched = true
+                        }
+                    }
+                )
 
                 BMSecureTextField("Confirm password", text: $viewModel.confirmPassword)
 
@@ -124,4 +134,14 @@ struct SignUpView: View {
             }
         }
     }
+}
+
+
+
+#Preview {
+    @Previewable @State var showSignUp = true
+    SignUpView(
+        viewModel: AuthViewModel(authService: MockAuthService()),
+        showSignUp: $showSignUp
+    )
 }

@@ -38,22 +38,9 @@
 		E77FDEDB2F278B67006A6735 /* splitwise 2.0UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "splitwise 2.0UITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		E774B8B52F2FDED20034CBA0 /* Exceptions for "splitwise 2.0" folder in "splitwise 2.0" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				"splitwise-2-0-Info.plist",
-			);
-			target = E77FDEC32F278B66006A6735 /* splitwise 2.0 */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		E77FDEC62F278B66006A6735 /* splitwise 2.0 */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				E774B8B52F2FDED20034CBA0 /* Exceptions for "splitwise 2.0" folder in "splitwise 2.0" target */,
-			);
 			path = "splitwise 2.0";
 			sourceTree = "<group>";
 		};

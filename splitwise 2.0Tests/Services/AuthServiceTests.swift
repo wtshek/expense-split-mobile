@@ -96,4 +96,52 @@ struct AuthServiceTests {
         let result = await mock.getCurrentSession()
         #expect(result == false)
     }
+
+    @Test func resetPasswordForEmailCallsCorrectly() async throws {
+        let mock = MockAuthService()
+        try await mock.resetPasswordForEmail(email: "test@example.com")
+        #expect(mock.resetPasswordForEmailCallCount == 1)
+    }
+
+    @Test func resetPasswordForEmailTracksEmail() async throws {
+        let mock = MockAuthService()
+        try await mock.resetPasswordForEmail(email: "forgot@test.com")
+        #expect(mock.lastResetEmail == "forgot@test.com")
+    }
+
+    @Test func resetPasswordForEmailThrowsWhenConfigured() async {
+        let mock = MockAuthService()
+        mock.shouldThrow = true
+
+        do {
+            try await mock.resetPasswordForEmail(email: "test@example.com")
+            #expect(Bool(false), "Expected error to be thrown")
+        } catch {
+            #expect(error is MockAuthServiceError)
+        }
+    }
+
+    @Test func updatePasswordCallsCorrectly() async throws {
+        let mock = MockAuthService()
+        try await mock.updatePassword(newPassword: "newpass123")
+        #expect(mock.updatePasswordCallCount == 1)
+    }
+
+    @Test func updatePasswordTracksPassword() async throws {
+        let mock = MockAuthService()
+        try await mock.updatePassword(newPassword: "securepass")
+        #expect(mock.lastUpdatedPassword == "securepass")
+    }
+
+    @Test func updatePasswordThrowsWhenConfigured() async {
+        let mock = MockAuthService()
+        mock.shouldThrow = true
+
+        do {
+            try await mock.updatePassword(newPassword: "newpass")
+            #expect(Bool(false), "Expected error to be thrown")
+        } catch {
+            #expect(error is MockAuthServiceError)
+        }
+    }
 }

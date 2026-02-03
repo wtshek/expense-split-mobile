@@ -10,6 +10,11 @@ class AuthViewModel: ObservableObject {
     @Published var errorMessage: String? = nil
     @Published var showError: Bool = false
     @Published var isAuthenticated: Bool = false
+    @Published var showForgotPassword: Bool = false
+    @Published var showResetPassword: Bool = false
+    @Published var resetEmailSent: Bool = false
+    @Published var newPassword: String = ""
+    @Published var confirmNewPassword: String = ""
 
     private let authService: AuthServiceProtocol
 
@@ -26,6 +31,12 @@ class AuthViewModel: ObservableObject {
         password.count >= 8
     }
 
+    var passwordValidationError: String? {
+        guard !password.isEmpty else { return nil }
+        guard password.count < 8 else { return nil }
+        return "Password must be at least 8 characters"
+    }
+
     var passwordsMatch: Bool {
         password == confirmPassword
     }
@@ -36,6 +47,10 @@ class AuthViewModel: ObservableObject {
 
     var isSignUpFormValid: Bool {
         isValidEmail && isValidPassword && passwordsMatch
+    }
+
+    var isResetPasswordFormValid: Bool {
+        newPassword.count >= 8 && newPassword == confirmNewPassword
     }
 
     func signInWithEmail() async {
@@ -89,5 +104,37 @@ class AuthViewModel: ObservableObject {
 
     func checkSession() async {
         isAuthenticated = await authService.getCurrentSession()
+    }
+
+    func requestPasswordReset() async {
+        isLoading = true
+        defer { isLoading = false }
+
+        do {
+            try await authService.resetPasswordForEmail(email: email)
+            resetEmailSent = true
+        } catch {
+            errorMessage = error.localizedDescription
+            showError = true
+        }
+    }
+
+    func updatePassword() async {
+        isLoading = true
+        defer { isLoading = false }
+
+        do {
+            try await authService.updatePassword(newPassword: newPassword)
+            isAuthenticated = true
+            showResetPassword = false
+        } catch {
+            errorMessage = error.localizedDescription
+            showError = true
+        }
+    }
+
+    func handlePasswordRecovery() {
+        showForgotPassword = false
+        showResetPassword = true
     }
 }

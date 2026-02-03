@@ -20,4 +20,8 @@ struct BMTextFieldTests {
     @Test func configBorderWidth() {
         #expect(BMTextFieldConfig.borderWidth == 1.0)
     }
+
+    @Test func configTextColor() {
+        #expect(BMTextFieldConfig.textColor == ColorTokens.textPrimary)
+    }
 }

@@ -10,12 +10,27 @@ import Supabase
 
 @main
 struct splitwise_2_0App: App {
+    @StateObject private var authViewModel = AuthViewModel()
+
     var body: some Scene {
         WindowGroup {
-            AuthRootView()
+            AuthRootView(viewModel: authViewModel)
                 .onOpenURL { url in
                     Task {
-                        try? await supabase.auth.session(from: url)
+                        do {
+                            try await supabase.auth.session(from: url)
+                        } catch {
+                            // session failed
+                        }
+                    }
+                }
+                .task {
+                    for await (event, _) in supabase.auth.authStateChanges {
+                        if event == .passwordRecovery {
+                            await MainActor.run {
+                                authViewModel.handlePasswordRecovery()
+                            }
+                        }
                     }
                 }
         }

@@ -76,6 +76,24 @@ struct AuthViewModelTests {
         #expect(vm.isValidPassword == false)
     }
 
+    @Test func passwordValidationErrorReturnsMessageWhenPasswordTooShort() {
+        let vm = makeViewModel()
+        vm.password = "1234567"
+        #expect(vm.passwordValidationError == "Password must be at least 8 characters")
+    }
+
+    @Test func passwordValidationErrorReturnsNilWhenPasswordValid() {
+        let vm = makeViewModel()
+        vm.password = "12345678"
+        #expect(vm.passwordValidationError == nil)
+    }
+
+    @Test func passwordValidationErrorReturnsNilWhenPasswordEmpty() {
+        let vm = makeViewModel()
+        vm.password = ""
+        #expect(vm.passwordValidationError == nil)
+    }
+
     @Test func isLoginFormValidWhenBothFieldsValid() {
         let vm = makeViewModel()
         vm.email = "user@example.com"
@@ -256,5 +274,157 @@ struct AuthViewModelTests {
         await vm.signOut()
 
         #expect(vm.isAuthenticated == false)
+    }
+
+    // MARK: - Forgot/Reset password defaults
+
+    @Test func defaultShowForgotPasswordIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.showForgotPassword == false)
+    }
+
+    @Test func defaultShowResetPasswordIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.showResetPassword == false)
+    }
+
+    @Test func defaultResetEmailSentIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.resetEmailSent == false)
+    }
+
+    @Test func defaultNewPasswordIsEmpty() {
+        let vm = makeViewModel()
+        #expect(vm.newPassword == "")
+    }
+
+    @Test func defaultConfirmNewPasswordIsEmpty() {
+        let vm = makeViewModel()
+        #expect(vm.confirmNewPassword == "")
+    }
+
+    // MARK: - Reset password validation
+
+    @Test func isResetPasswordFormValidWhenPasswordsMatchAndLongEnough() {
+        let vm = makeViewModel()
+        vm.newPassword = "12345678"
+        vm.confirmNewPassword = "12345678"
+        #expect(vm.isResetPasswordFormValid == true)
+    }
+
+    @Test func isResetPasswordFormInvalidWhenPasswordTooShort() {
+        let vm = makeViewModel()
+        vm.newPassword = "1234567"
+        vm.confirmNewPassword = "1234567"
+        #expect(vm.isResetPasswordFormValid == false)
+    }
+
+    @Test func isResetPasswordFormInvalidWhenPasswordsDontMatch() {
+        let vm = makeViewModel()
+        vm.newPassword = "12345678"
+        vm.confirmNewPassword = "different"
+        #expect(vm.isResetPasswordFormValid == false)
+    }
+
+    // MARK: - Request password reset
+
+    @Test func requestPasswordResetCallsServiceWithEmail() async {
+        let mock = MockAuthService()
+        let vm = makeViewModel(authService: mock)
+        vm.email = "forgot@example.com"
+
+        await vm.requestPasswordReset()
+
+        #expect(mock.resetPasswordForEmailCallCount == 1)
+        #expect(mock.lastResetEmail == "forgot@example.com")
+    }
+
+    @Test func requestPasswordResetSetsResetEmailSentOnSuccess() async {
+        let mock = MockAuthService()
+        let vm = makeViewModel(authService: mock)
+        vm.email = "forgot@example.com"
+
+        await vm.requestPasswordReset()
+
+        #expect(vm.resetEmailSent == true)
+    }
+
+    @Test func requestPasswordResetSetsErrorOnFailure() async {
+        let mock = MockAuthService()
+        mock.shouldThrow = true
+        let vm = makeViewModel(authService: mock)
+        vm.email = "forgot@example.com"
+
+        await vm.requestPasswordReset()
+
+        #expect(vm.resetEmailSent == false)
+        #expect(vm.showError == true)
+        #expect(vm.errorMessage != nil)
+    }
+
+    @Test func requestPasswordResetSetsIsLoadingToFalseAfterCompletion() async {
+        let mock = MockAuthService()
+        let vm = makeViewModel(authService: mock)
+        vm.email = "forgot@example.com"
+
+        await vm.requestPasswordReset()
+
+        #expect(vm.isLoading == false)
+    }
+
+    // MARK: - Update password
+
+    @Test func updatePasswordCallsServiceWithNewPassword() async {
+        let mock = MockAuthService()
+        let vm = makeViewModel(authService: mock)
+        vm.newPassword = "newpass123"
+
+        await vm.updatePassword()
+
+        #expect(mock.updatePasswordCallCount == 1)
+        #expect(mock.lastUpdatedPassword == "newpass123")
+    }
+
+    @Test func updatePasswordSetsAuthenticatedOnSuccess() async {
+        let mock = MockAuthService()
+        let vm = makeViewModel(authService: mock)
+        vm.newPassword = "newpass123"
+
+        await vm.updatePassword()
+
+        #expect(vm.isAuthenticated == true)
+        #expect(vm.showResetPassword == false)
+    }
+
+    @Test func updatePasswordSetsErrorOnFailure() async {
+        let mock = MockAuthService()
+        mock.shouldThrow = true
+        let vm = makeViewModel(authService: mock)
+        vm.newPassword = "newpass123"
+
+        await vm.updatePassword()
+
+        #expect(vm.isAuthenticated == false)
+        #expect(vm.showError == true)
+        #expect(vm.errorMessage != nil)
+    }
+
+    @Test func updatePasswordSetsIsLoadingToFalseAfterCompletion() async {
+        let mock = MockAuthService()
+        mock.shouldThrow = true
+        let vm = makeViewModel(authService: mock)
+        vm.newPassword = "newpass123"
+
+        await vm.updatePassword()
+
+        #expect(vm.isLoading == false)
+    }
+
+    // MARK: - Handle password recovery
+
+    @Test func handlePasswordRecoverySetsShowResetPasswordTrue() {
+        let vm = makeViewModel()
+        vm.handlePasswordRecovery()
+        #expect(vm.showResetPassword == true)
     }
 }
