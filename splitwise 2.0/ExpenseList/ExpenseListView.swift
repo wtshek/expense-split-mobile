@@ -1,7 +1,14 @@
 import SwiftUI
 
 struct ExpenseListView: View {
-    @StateObject var viewModel = ExpenseListViewModel()
+    @ObservedObject var authViewModel: AuthViewModel
+    @StateObject var viewModel: ExpenseListViewModel
+
+    init(authViewModel: AuthViewModel) {
+        self.authViewModel = authViewModel
+        let userId = authViewModel.currentUser?.idString ?? ""
+        _viewModel = StateObject(wrappedValue: ExpenseListViewModel(currentUserId: userId))
+    }
 
     var body: some View {
         NavigationStack {
@@ -13,8 +20,14 @@ struct ExpenseListView: View {
                 tabContent
             }
             .background(ColorTokens.backgroundPrimary)
-            .navigationTitle("Expenses")
-            .navigationBarTitleDisplayMode(.inline)
+            .task {
+                await viewModel.fetchExpenses()
+            }
+            .alert("Error", isPresented: $viewModel.showError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(viewModel.errorMessage ?? "An unexpected error occurred.")
+            }
         }
     }
 
@@ -83,18 +96,9 @@ struct ExpenseListView: View {
 
     private var summaryBar: some View {
         HStack {
-            VStack(alignment: .leading, spacing: SpacingTokens.xs) {
-                Text("Expenses")
-                    .bmTypography(TypographyTokens.labelSmall)
-                    .foregroundColor(ColorTokens.textSecondary)
-                Text(formattedAmount(viewModel.totalExpenses))
-                    .bmTypography(TypographyTokens.headlineMedium)
-                    .foregroundColor(ColorTokens.textPrimary)
-            }
-
             Spacer()
 
-            VStack(alignment: .trailing, spacing: SpacingTokens.xs) {
+            HStack{
                 Text("Total")
                     .bmTypography(TypographyTokens.labelSmall)
                     .foregroundColor(ColorTokens.textSecondary)
@@ -104,7 +108,6 @@ struct ExpenseListView: View {
             }
         }
         .padding(.horizontal, SpacingTokens.xl)
-        .padding(.vertical, SpacingTokens.md)
     }
 
     @ViewBuilder
@@ -125,5 +128,5 @@ struct ExpenseListView: View {
 }
 
 #Preview {
-    ExpenseListView()
+    ExpenseListView(authViewModel: AuthViewModel())
 }

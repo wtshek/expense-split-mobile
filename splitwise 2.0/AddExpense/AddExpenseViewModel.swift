@@ -3,7 +3,7 @@ import Combine
 
 @MainActor
 class AddExpenseViewModel: ObservableObject {
-    static let currentUserId = "b2c3d4e5-f6a7-8901-bcde-f12345678901"
+    let currentUserId: String
 
     @Published var expenseItems: [ExpenseItem] = [ExpenseItem()]
     @Published var date: Date = Date()
@@ -25,9 +25,11 @@ class AddExpenseViewModel: ObservableObject {
     private let groupService: GroupServiceProtocol
 
     init(
+        currentUserId: String,
         expenseService: ExpenseServiceProtocol = SupabaseExpenseService(),
         groupService: GroupServiceProtocol = SupabaseGroupService()
     ) {
+        self.currentUserId = currentUserId
         self.expenseService = expenseService
         self.groupService = groupService
     }
@@ -53,7 +55,7 @@ class AddExpenseViewModel: ObservableObject {
 
     var groupMembers: [String] {
         guard selectedGroup != nil else { return [] }
-        let currentId = UUID(uuidString: Self.currentUserId)
+        let currentId = UUID(uuidString: currentUserId)
         let otherMembers = members
             .filter { $0.user_id != currentId }
             .map { $0.profiles.display_name ?? $0.user_id.uuidString }
@@ -94,11 +96,13 @@ class AddExpenseViewModel: ObservableObject {
     }
 
     func fetchGroups() async {
+        guard !currentUserId.isEmpty else { return }
+
         isLoadingGroups = true
         defer { isLoadingGroups = false }
 
         do {
-            groups = try await groupService.fetchGroups(for: Self.currentUserId)
+            groups = try await groupService.fetchGroups(for: currentUserId)
         } catch {
             errorMessage = error.localizedDescription
             showError = true
@@ -147,7 +151,7 @@ class AddExpenseViewModel: ObservableObject {
     private func saveSinglePersonalExpense() async throws {
         let item = expenseItems[0]
         let request = PersonalExpenseRequest(
-            p_user_id: Self.currentUserId,
+            p_user_id: currentUserId,
             p_amount: Double(item.amount) ?? 0,
             p_category: item.selectedCategory.apiName,
             p_description: item.note,
@@ -160,7 +164,7 @@ class AddExpenseViewModel: ObservableObject {
     private func saveSingleGroupExpense() async throws {
         let item = expenseItems[0]
         let request = SplitExpenseRequest(
-            p_user_id: Self.currentUserId,
+            p_user_id: currentUserId,
             p_amount: Double(item.amount) ?? 0,
             p_category: item.selectedCategory.apiName,
             p_description: item.note,
@@ -185,7 +189,7 @@ class AddExpenseViewModel: ObservableObject {
             )
         }
         let request = BatchPersonalExpenseRequest(
-            p_user_id: Self.currentUserId,
+            p_user_id: currentUserId,
             p_expenses: items
         )
         try await expenseService.addPersonalExpensesBatch(request)
@@ -202,7 +206,7 @@ class AddExpenseViewModel: ObservableObject {
             )
         }
         let request = BatchSplitExpenseRequest(
-            p_user_id: Self.currentUserId,
+            p_user_id: currentUserId,
             p_date: formatDate(date),
             p_currency: "USD",
             p_group_id: selectedGroup!.id.uuidString,
@@ -220,11 +224,11 @@ class AddExpenseViewModel: ObservableObject {
 
     private func buildParticipants(for item: ExpenseItem) -> [SplitParticipant] {
         guard selectedGroup != nil else { return [] }
-        let currentId = UUID(uuidString: Self.currentUserId)
+        let currentId = UUID(uuidString: currentUserId)
         let memberIds = members
             .filter { $0.user_id != currentId }
             .map { $0.user_id.uuidString }
-        let allIds = [Self.currentUserId] + memberIds
+        let allIds = [currentUserId] + memberIds
 
         switch item.splitMethod {
         case .equal:

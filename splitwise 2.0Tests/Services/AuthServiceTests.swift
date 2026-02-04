@@ -144,4 +144,33 @@ struct AuthServiceTests {
             #expect(error is MockAuthServiceError)
         }
     }
+
+    @Test func getCurrentUserReturnsNilByDefault() async {
+        let mock = MockAuthService()
+        let user = await mock.getCurrentUser()
+        #expect(user == nil)
+    }
+
+    @Test func getCurrentUserReturnsConfiguredUser() async {
+        let mock = MockAuthService()
+        let expectedUser = CurrentUser(
+            id: UUID(uuidString: "550e8400-e29b-41d4-a716-446655440000")!,
+            email: "test@example.com"
+        )
+        mock.userToReturn = expectedUser
+        let user = await mock.getCurrentUser()
+        #expect(user == expectedUser)
+    }
+
+    @Test func getCurrentUserReturnsUserWithNilEmail() async {
+        let mock = MockAuthService()
+        let expectedUser = CurrentUser(
+            id: UUID(uuidString: "660e8400-e29b-41d4-a716-446655440001")!,
+            email: nil
+        )
+        mock.userToReturn = expectedUser
+        let user = await mock.getCurrentUser()
+        #expect(user?.email == nil)
+        #expect(user?.id == expectedUser.id)
+    }
 }

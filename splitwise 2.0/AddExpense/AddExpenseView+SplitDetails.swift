@@ -52,7 +52,7 @@ extension AddExpenseView {
 
     private var memberEntries: [(id: String, displayName: String)] {
         guard viewModel.selectedGroup != nil else { return [] }
-        let currentId = UUID(uuidString: AddExpenseViewModel.currentUserId)
+        let currentId = UUID(uuidString: viewModel.currentUserId)
         return viewModel.members
             .filter { $0.user_id != currentId }
             .map { (id: $0.user_id.uuidString, displayName: $0.profiles.display_name ?? $0.user_id.uuidString) }

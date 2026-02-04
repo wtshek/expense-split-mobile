@@ -5,6 +5,7 @@ import Foundation
 @MainActor
 struct ExpenseListViewModelTests {
 
+    private static let testCurrentUserId = "test-user-id-123"
     private static let feb1 = makeDate(year: 2026, month: 2, day: 1)
     private static let feb5 = makeDate(year: 2026, month: 2, day: 5)
     private static let feb10 = makeDate(year: 2026, month: 2, day: 10)
@@ -33,8 +34,16 @@ struct ExpenseListViewModelTests {
         ]
     }
 
-    private func makeViewModel(expenses: [Expense]? = nil) -> ExpenseListViewModel {
-        let vm = ExpenseListViewModel(expenses: expenses ?? Self.testExpenses)
+    private func makeViewModel(
+        currentUserId: String = testCurrentUserId,
+        expenseService: ExpenseServiceProtocol = MockExpenseService(),
+        expenses: [Expense]? = nil
+    ) -> ExpenseListViewModel {
+        let vm = ExpenseListViewModel(
+            currentUserId: currentUserId,
+            expenseService: expenseService,
+            expenses: expenses ?? Self.testExpenses
+        )
         return vm
     }
 
@@ -265,5 +274,90 @@ struct ExpenseListViewModelTests {
         let day2 = Self.makeDate(year: 2026, month: 2, day: 2)
         let expenses = vm.expensesForDate(day2)
         #expect(expenses.isEmpty)
+    }
+
+    @Test func currentUserIdIsInjected() {
+        let customUserId = "custom-user-456"
+        let vm = makeViewModel(currentUserId: customUserId)
+        #expect(vm.currentUserId == customUserId)
+    }
+
+    @Test func defaultIsLoadingIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.isLoading == false)
+    }
+
+    @Test func defaultErrorMessageIsNil() {
+        let vm = makeViewModel()
+        #expect(vm.errorMessage == nil)
+    }
+
+    @Test func defaultShowErrorIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.showError == false)
+    }
+
+    @Test func fetchExpensesCallsServiceWithUserId() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(currentUserId: "user-789", expenseService: mock, expenses: [])
+
+        await vm.fetchExpenses()
+
+        #expect(mock.lastFetchExpensesUserId == "user-789")
+        #expect(mock.fetchExpensesCallCount == 1)
+    }
+
+    @Test func fetchExpensesUpdatesExpensesOnSuccess() async {
+        let mock = MockExpenseService()
+        mock.expensesToReturn = Self.testExpenses
+        let vm = makeViewModel(expenseService: mock, expenses: [])
+
+        await vm.fetchExpenses()
+
+        #expect(vm.expenses.count == 7)
+    }
+
+    @Test func fetchExpensesSetsIsLoadingToFalseAfterSuccess() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock, expenses: [])
+
+        await vm.fetchExpenses()
+
+        #expect(vm.isLoading == false)
+    }
+
+    @Test func fetchExpensesSetsErrorOnFailure() async {
+        let mock = MockExpenseService()
+        mock.shouldThrow = true
+        let vm = makeViewModel(expenseService: mock, expenses: [])
+
+        await vm.fetchExpenses()
+
+        #expect(vm.showError == true)
+        #expect(vm.errorMessage != nil)
+    }
+
+    @Test func fetchExpensesSetsIsLoadingToFalseAfterFailure() async {
+        let mock = MockExpenseService()
+        mock.shouldThrow = true
+        let vm = makeViewModel(expenseService: mock, expenses: [])
+
+        await vm.fetchExpenses()
+
+        #expect(vm.isLoading == false)
+    }
+
+    @Test func fetchExpensesDoesNotUpdateExpensesOnFailure() async {
+        let mock = MockExpenseService()
+        mock.shouldThrow = true
+        let initialExpenses = [
+            Expense(id: UUID(), amount: 10.0, category: .other, description: "Initial", date: Date(), currency: "USD")
+        ]
+        let vm = makeViewModel(expenseService: mock, expenses: initialExpenses)
+
+        await vm.fetchExpenses()
+
+        #expect(vm.expenses.count == 1)
+        #expect(vm.expenses[0].description == "Initial")
     }
 }

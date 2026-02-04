@@ -6,6 +6,32 @@ protocol ExpenseServiceProtocol: Sendable {
     func addExpenseWithSplit(_ request: SplitExpenseRequest) async throws
     func addPersonalExpensesBatch(_ request: BatchPersonalExpenseRequest) async throws
     func addExpensesWithSplitBatch(_ request: BatchSplitExpenseRequest) async throws
+    func fetchExpenses(for userId: String) async throws -> [Expense]
+}
+
+struct ExpenseResponse: Codable {
+    let id: UUID
+    let paid_by: UUID
+    let amount: Double
+    let currency: String?
+    let category: String?
+    let description: String?
+    let date: String?
+
+    func toExpense() -> Expense {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd"
+        let parsedDate = date.flatMap { dateFormatter.date(from: $0) } ?? Date()
+
+        return Expense(
+            id: id,
+            amount: amount,
+            category: ExpenseCategory.from(apiName: category ?? "Other"),
+            description: description ?? "",
+            date: parsedDate,
+            currency: currency ?? "USD"
+        )
+    }
 }
 
 struct SupabaseExpenseService: ExpenseServiceProtocol {
@@ -24,6 +50,17 @@ struct SupabaseExpenseService: ExpenseServiceProtocol {
     func addExpensesWithSplitBatch(_ request: BatchSplitExpenseRequest) async throws {
         try await supabase.rpc("add_expenses_with_split_batch", params: request).execute()
     }
+
+    func fetchExpenses(for userId: String) async throws -> [Expense] {
+        let responses: [ExpenseResponse] = try await supabase
+            .from("expenses")
+            .select()
+            .eq("paid_by", value: userId)
+            .order("date", ascending: false)
+            .execute()
+            .value
+        return responses.map { $0.toExpense() }
+    }
 }
 
 enum MockExpenseServiceError: Error {
@@ -36,6 +73,10 @@ final class MockExpenseService: ExpenseServiceProtocol, @unchecked Sendable {
     var addExpenseWithSplitCallCount = 0
     var lastPersonalExpenseRequest: PersonalExpenseRequest?
     var lastSplitExpenseRequest: SplitExpenseRequest?
+
+    var expensesToReturn: [Expense] = []
+    var fetchExpensesCallCount = 0
+    var lastFetchExpensesUserId: String?
 
     func addPersonalExpense(_ request: PersonalExpenseRequest) async throws {
         if shouldThrow { throw MockExpenseServiceError.forced }
@@ -64,5 +105,12 @@ final class MockExpenseService: ExpenseServiceProtocol, @unchecked Sendable {
         if shouldThrow { throw MockExpenseServiceError.forced }
         addExpensesWithSplitBatchCallCount += 1
         lastBatchSplitExpenseRequest = request
+    }
+
+    func fetchExpenses(for userId: String) async throws -> [Expense] {
+        if shouldThrow { throw MockExpenseServiceError.forced }
+        fetchExpensesCallCount += 1
+        lastFetchExpensesUserId = userId
+        return expensesToReturn
     }
 }

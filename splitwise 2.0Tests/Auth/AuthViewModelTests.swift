@@ -427,4 +427,103 @@ struct AuthViewModelTests {
         vm.handlePasswordRecovery()
         #expect(vm.showResetPassword == true)
     }
+
+    @Test func defaultCurrentUserIsNil() {
+        let vm = makeViewModel()
+        #expect(vm.currentUser == nil)
+    }
+
+    @Test func signInSetsCurrentUserOnSuccess() async {
+        let mock = MockAuthService()
+        let expectedUser = CurrentUser(
+            id: UUID(uuidString: "550e8400-e29b-41d4-a716-446655440000")!,
+            email: "test@example.com"
+        )
+        mock.userToReturn = expectedUser
+        let vm = makeViewModel(authService: mock)
+        vm.email = "test@example.com"
+        vm.password = "password123"
+
+        await vm.signInWithEmail()
+
+        #expect(vm.currentUser == expectedUser)
+    }
+
+    @Test func signUpSetsCurrentUserOnSuccess() async {
+        let mock = MockAuthService()
+        let expectedUser = CurrentUser(
+            id: UUID(uuidString: "660e8400-e29b-41d4-a716-446655440001")!,
+            email: "new@example.com"
+        )
+        mock.userToReturn = expectedUser
+        let vm = makeViewModel(authService: mock)
+        vm.email = "new@example.com"
+        vm.password = "password123"
+        vm.confirmPassword = "password123"
+
+        await vm.signUpWithEmail()
+
+        #expect(vm.currentUser == expectedUser)
+    }
+
+    @Test func signInWithProviderSetsCurrentUserOnSuccess() async {
+        let mock = MockAuthService()
+        let expectedUser = CurrentUser(
+            id: UUID(uuidString: "770e8400-e29b-41d4-a716-446655440002")!,
+            email: "provider@example.com"
+        )
+        mock.userToReturn = expectedUser
+        let vm = makeViewModel(authService: mock)
+
+        await vm.signInWithProvider(.google)
+
+        #expect(vm.currentUser == expectedUser)
+    }
+
+    @Test func checkSessionSetsCurrentUserWhenSessionExists() async {
+        let mock = MockAuthService()
+        mock.hasSession = true
+        let expectedUser = CurrentUser(
+            id: UUID(uuidString: "880e8400-e29b-41d4-a716-446655440003")!,
+            email: "session@example.com"
+        )
+        mock.userToReturn = expectedUser
+        let vm = makeViewModel(authService: mock)
+
+        await vm.checkSession()
+
+        #expect(vm.currentUser == expectedUser)
+    }
+
+    @Test func checkSessionDoesNotSetCurrentUserWhenNoSession() async {
+        let mock = MockAuthService()
+        mock.hasSession = false
+        mock.userToReturn = CurrentUser(
+            id: UUID(),
+            email: "shouldnot@appear.com"
+        )
+        let vm = makeViewModel(authService: mock)
+
+        await vm.checkSession()
+
+        #expect(vm.currentUser == nil)
+    }
+
+    @Test func signOutClearsCurrentUser() async {
+        let mock = MockAuthService()
+        let initialUser = CurrentUser(
+            id: UUID(uuidString: "990e8400-e29b-41d4-a716-446655440004")!,
+            email: "user@example.com"
+        )
+        mock.userToReturn = initialUser
+        let vm = makeViewModel(authService: mock)
+        vm.email = "user@example.com"
+        vm.password = "password123"
+        await vm.signInWithEmail()
+        #expect(vm.currentUser != nil)
+
+        await vm.signOut()
+
+        #expect(vm.currentUser == nil)
+    }
 }

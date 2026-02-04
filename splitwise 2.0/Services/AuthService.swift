@@ -12,6 +12,7 @@ protocol AuthServiceProtocol: Sendable {
     func signInWithProvider(_ provider: AuthProvider) async throws
     func signOut() async throws
     func getCurrentSession() async -> Bool
+    func getCurrentUser() async -> CurrentUser?
     func resetPasswordForEmail(email: String) async throws
     func updatePassword(newPassword: String) async throws
 }
@@ -49,6 +50,15 @@ struct SupabaseAuthService: AuthServiceProtocol {
         }
     }
 
+    func getCurrentUser() async -> CurrentUser? {
+        do {
+            let session = try await supabase.auth.session
+            return CurrentUser(id: session.user.id, email: session.user.email)
+        } catch {
+            return nil
+        }
+    }
+
     func resetPasswordForEmail(email: String) async throws {
         try await supabase.auth.resetPasswordForEmail(email)
     }
@@ -65,6 +75,7 @@ enum MockAuthServiceError: Error {
 final class MockAuthService: AuthServiceProtocol, @unchecked Sendable {
     var shouldThrow = false
     var hasSession = false
+    var userToReturn: CurrentUser? = nil
 
     var signInWithEmailCallCount = 0
     var lastSignInEmail: String?
@@ -112,6 +123,10 @@ final class MockAuthService: AuthServiceProtocol, @unchecked Sendable {
 
     func getCurrentSession() async -> Bool {
         return hasSession
+    }
+
+    func getCurrentUser() async -> CurrentUser? {
+        return userToReturn
     }
 
     func resetPasswordForEmail(email: String) async throws {

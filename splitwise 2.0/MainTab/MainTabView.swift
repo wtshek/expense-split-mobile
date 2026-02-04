@@ -16,7 +16,8 @@ struct MainTabView: View {
         }
         .ignoresSafeArea(.keyboard)
         .sheet(isPresented: $viewModel.showAddExpense) {
-            AddExpenseView()
+            AddExpenseView(authViewModel: authViewModel)
+                .id(authViewModel.currentUser?.idString)
         }
     }
 
@@ -24,7 +25,8 @@ struct MainTabView: View {
     private var tabContent: some View {
         switch viewModel.selectedTab {
         case "home":
-            ExpenseListView()
+            ExpenseListView(authViewModel: authViewModel)
+                .id(authViewModel.currentUser?.idString)
         case "stats":
             StatsView()
         case "groups":
@@ -32,7 +34,8 @@ struct MainTabView: View {
         case "settings":
             SettingsView(authViewModel: authViewModel)
         default:
-            ExpenseListView()
+            ExpenseListView(authViewModel: authViewModel)
+                .id(authViewModel.currentUser?.idString)
         }
     }
 }

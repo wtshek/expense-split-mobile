@@ -17,16 +17,47 @@ struct CalendarDay: Identifiable {
 
 @MainActor
 class ExpenseListViewModel: ObservableObject {
+    let currentUserId: String
 
     @Published var selectedTab: ExpenseTab = .daily
     @Published var currentMonth: Date = Date()
     @Published var expenses: [Expense]
     @Published var selectedCalendarDate: Date?
+    @Published var isLoading: Bool = false
+    @Published var errorMessage: String? = nil
+    @Published var showError: Bool = false
 
     private let calendar = Calendar.current
+    private let expenseService: ExpenseServiceProtocol
 
-    init(expenses: [Expense] = MockExpenseData.expenses) {
+    init(
+        currentUserId: String,
+        expenseService: ExpenseServiceProtocol = SupabaseExpenseService(),
+        expenses: [Expense] = []
+    ) {
+        self.currentUserId = currentUserId
+        self.expenseService = expenseService
         self.expenses = expenses
+    }
+
+    func fetchExpenses() async {
+        guard !currentUserId.isEmpty else {
+            print("⚠️ fetchExpenses: No user ID available")
+            return
+        }
+
+        print("📡 fetchExpenses: Fetching for user ID: \(currentUserId)")
+        isLoading = true
+        defer { isLoading = false }
+
+        do {
+            expenses = try await expenseService.fetchExpenses(for: currentUserId)
+            print("✅ fetchExpenses: Loaded \(expenses.count) expenses")
+        } catch {
+            print("❌ fetchExpenses error: \(error)")
+            errorMessage = error.localizedDescription
+            showError = true
+        }
     }
 
     var monthDisplayString: String {

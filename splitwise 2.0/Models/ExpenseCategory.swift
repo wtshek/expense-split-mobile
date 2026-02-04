@@ -42,6 +42,19 @@ enum ExpenseCategory: CaseIterable, Identifiable, Hashable {
         displayName
     }
 
+    static func from(apiName: String) -> ExpenseCategory {
+        switch apiName {
+        case "Food & Dining": return .foodAndDining
+        case "Transportation": return .transportation
+        case "Shopping": return .shopping
+        case "Entertainment": return .entertainment
+        case "Bills & Utilities": return .billsAndUtilities
+        case "Health": return .health
+        case "Travel": return .travel
+        default: return .other
+        }
+    }
+
     var color: Color {
         switch self {
         case .foodAndDining: return ColorTokens.categoryFoodAndDining

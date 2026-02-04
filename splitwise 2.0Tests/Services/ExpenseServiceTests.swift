@@ -139,4 +139,51 @@ struct ExpenseServiceTests {
         #expect(mock.lastBatchPersonalExpenseRequest == nil)
         #expect(mock.lastBatchSplitExpenseRequest == nil)
     }
+
+    @Test func mockServiceDefaultsToEmptyExpenses() {
+        let mock = MockExpenseService()
+        #expect(mock.expensesToReturn.isEmpty)
+    }
+
+    @Test func fetchExpensesReturnsConfiguredExpenses() async throws {
+        let mock = MockExpenseService()
+        let testExpenses = [
+            Expense(id: UUID(), amount: 25.0, category: .foodAndDining, description: "Lunch", date: Date(), currency: "USD")
+        ]
+        mock.expensesToReturn = testExpenses
+
+        let result = try await mock.fetchExpenses(for: "test-user-id")
+
+        #expect(result.count == 1)
+        #expect(result[0].amount == 25.0)
+    }
+
+    @Test func fetchExpensesTracksUserId() async throws {
+        let mock = MockExpenseService()
+        let userId = "user-123"
+
+        _ = try await mock.fetchExpenses(for: userId)
+
+        #expect(mock.lastFetchExpensesUserId == userId)
+    }
+
+    @Test func fetchExpensesIncrementsCallCount() async throws {
+        let mock = MockExpenseService()
+
+        _ = try await mock.fetchExpenses(for: "test-user")
+
+        #expect(mock.fetchExpensesCallCount == 1)
+    }
+
+    @Test func fetchExpensesThrowsWhenConfigured() async {
+        let mock = MockExpenseService()
+        mock.shouldThrow = true
+
+        do {
+            _ = try await mock.fetchExpenses(for: "test-user")
+            #expect(Bool(false), "Expected error to be thrown")
+        } catch {
+            #expect(error is MockExpenseServiceError)
+        }
+    }
 }

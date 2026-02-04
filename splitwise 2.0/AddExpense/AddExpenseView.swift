@@ -2,7 +2,14 @@ import SwiftUI
 
 struct AddExpenseView: View {
     @Environment(\.dismiss) private var dismiss
-    @StateObject var viewModel = AddExpenseViewModel()
+    @ObservedObject var authViewModel: AuthViewModel
+    @StateObject var viewModel: AddExpenseViewModel
+
+    init(authViewModel: AuthViewModel) {
+        self.authViewModel = authViewModel
+        let userId = authViewModel.currentUser?.idString ?? ""
+        _viewModel = StateObject(wrappedValue: AddExpenseViewModel(currentUserId: userId))
+    }
 
     var body: some View {
         NavigationStack {
@@ -171,5 +178,5 @@ struct AddExpenseView: View {
 }
 
 #Preview {
-    AddExpenseView()
+    AddExpenseView(authViewModel: AuthViewModel())
 }

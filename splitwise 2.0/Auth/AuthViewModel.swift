@@ -10,6 +10,7 @@ class AuthViewModel: ObservableObject {
     @Published var errorMessage: String? = nil
     @Published var showError: Bool = false
     @Published var isAuthenticated: Bool = false
+    @Published var currentUser: CurrentUser? = nil
     @Published var showForgotPassword: Bool = false
     @Published var showResetPassword: Bool = false
     @Published var resetEmailSent: Bool = false
@@ -60,6 +61,7 @@ class AuthViewModel: ObservableObject {
         do {
             try await authService.signInWithEmail(email: email, password: password)
             isAuthenticated = true
+            await fetchCurrentUser()
         } catch {
             errorMessage = error.localizedDescription
             showError = true
@@ -73,6 +75,7 @@ class AuthViewModel: ObservableObject {
         do {
             try await authService.signUpWithEmail(email: email, password: password)
             isAuthenticated = true
+            await fetchCurrentUser()
         } catch {
             errorMessage = error.localizedDescription
             showError = true
@@ -86,6 +89,7 @@ class AuthViewModel: ObservableObject {
         do {
             try await authService.signInWithProvider(provider)
             isAuthenticated = true
+            await fetchCurrentUser()
         } catch {
             errorMessage = error.localizedDescription
             showError = true
@@ -96,6 +100,7 @@ class AuthViewModel: ObservableObject {
         do {
             try await authService.signOut()
             isAuthenticated = false
+            currentUser = nil
         } catch {
             errorMessage = error.localizedDescription
             showError = true
@@ -104,6 +109,13 @@ class AuthViewModel: ObservableObject {
 
     func checkSession() async {
         isAuthenticated = await authService.getCurrentSession()
+        if isAuthenticated {
+            await fetchCurrentUser()
+        }
+    }
+
+    private func fetchCurrentUser() async {
+        currentUser = await authService.getCurrentUser()
     }
 
     func requestPasswordReset() async {

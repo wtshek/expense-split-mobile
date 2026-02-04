@@ -10,6 +10,7 @@ struct AddExpenseViewModelTests {
     private static let testUserId = UUID(uuidString: "770e8400-e29b-41d4-a716-446655440000")!
     private static let testUserId2 = UUID(uuidString: "880e8400-e29b-41d4-a716-446655440000")!
     private static let testUserId3 = UUID(uuidString: "990e8400-e29b-41d4-a716-446655440000")!
+    private static let testCurrentUserId = "b2c3d4e5-f6a7-8901-bcde-f12345678901"
 
     private static var testGroup: GroupResponse {
         GroupResponse(id: testGroupId, name: "Roommates", description: nil)
@@ -33,10 +34,15 @@ struct AddExpenseViewModelTests {
     }
 
     private func makeViewModel(
+        currentUserId: String = testCurrentUserId,
         expenseService: ExpenseServiceProtocol = MockExpenseService(),
         groupService: GroupServiceProtocol = MockGroupService()
     ) -> AddExpenseViewModel {
-        AddExpenseViewModel(expenseService: expenseService, groupService: groupService)
+        AddExpenseViewModel(
+            currentUserId: currentUserId,
+            expenseService: expenseService,
+            groupService: groupService
+        )
     }
 
     @Test func defaultExpenseItemsHasOneItem() {
@@ -262,7 +268,7 @@ struct AddExpenseViewModelTests {
     @Test func groupMembersExcludesCurrentUserFromMemberList() {
         let vm = makeViewModel()
         vm.selectedGroup = Self.testGroup
-        let currentUserId = UUID(uuidString: AddExpenseViewModel.currentUserId)!
+        let currentUserId = UUID(uuidString: Self.testCurrentUserId)!
         vm.members = [
             GroupMemberResponse(
                 user_id: currentUserId,
@@ -338,8 +344,10 @@ struct AddExpenseViewModelTests {
         #expect(vm.didSave == false)
     }
 
-    @Test func currentUserIdIsHardcoded() {
-        #expect(AddExpenseViewModel.currentUserId == "b2c3d4e5-f6a7-8901-bcde-f12345678901")
+    @Test func currentUserIdIsInjected() {
+        let customUserId = "custom-user-id-12345"
+        let vm = makeViewModel(currentUserId: customUserId)
+        #expect(vm.currentUserId == customUserId)
     }
 
     @Test func saveSinglePersonalExpenseUsesSingleRPC() async {
@@ -353,7 +361,7 @@ struct AddExpenseViewModelTests {
 
         #expect(mock.addPersonalExpenseCallCount == 1)
         #expect(mock.addPersonalExpensesBatchCallCount == 0)
-        #expect(mock.lastPersonalExpenseRequest?.p_user_id == AddExpenseViewModel.currentUserId)
+        #expect(mock.lastPersonalExpenseRequest?.p_user_id == Self.testCurrentUserId)
         #expect(mock.lastPersonalExpenseRequest?.p_amount == 25.50)
         #expect(mock.lastPersonalExpenseRequest?.p_category == "Food & Dining")
         #expect(mock.lastPersonalExpenseRequest?.p_currency == "USD")
@@ -373,7 +381,7 @@ struct AddExpenseViewModelTests {
         #expect(mock.addExpenseWithSplitCallCount == 1)
         #expect(mock.addExpensesWithSplitBatchCallCount == 0)
         #expect(mock.lastSplitExpenseRequest?.p_split_type == "equal")
-        #expect(mock.lastSplitExpenseRequest?.p_user_id == AddExpenseViewModel.currentUserId)
+        #expect(mock.lastSplitExpenseRequest?.p_user_id == Self.testCurrentUserId)
         #expect(mock.lastSplitExpenseRequest?.p_amount == 60.0)
         #expect(mock.lastSplitExpenseRequest?.p_group_id == Self.testGroupId.uuidString)
     }
@@ -395,7 +403,7 @@ struct AddExpenseViewModelTests {
         #expect(mock.addPersonalExpenseCallCount == 0)
         #expect(mock.addPersonalExpensesBatchCallCount == 1)
         let request = mock.lastBatchPersonalExpenseRequest
-        #expect(request?.p_user_id == AddExpenseViewModel.currentUserId)
+        #expect(request?.p_user_id == Self.testCurrentUserId)
         #expect(request?.p_expenses.count == 2)
         #expect(request?.p_expenses[0].amount == 25.50)
         #expect(request?.p_expenses[0].category == "Food & Dining")
@@ -423,7 +431,7 @@ struct AddExpenseViewModelTests {
         #expect(mock.addExpenseWithSplitCallCount == 0)
         #expect(mock.addExpensesWithSplitBatchCallCount == 1)
         let request = mock.lastBatchSplitExpenseRequest
-        #expect(request?.p_user_id == AddExpenseViewModel.currentUserId)
+        #expect(request?.p_user_id == Self.testCurrentUserId)
         #expect(request?.p_group_id == Self.testGroupId.uuidString)
         #expect(request?.p_expenses.count == 2)
         #expect(request?.p_expenses[0].amount == 30.0)
@@ -557,7 +565,7 @@ struct AddExpenseViewModelTests {
         await vm.saveExpense()
 
         let participantIds = mock.lastSplitExpenseRequest?.p_participants.map(\.user_id) ?? []
-        #expect(participantIds.contains(AddExpenseViewModel.currentUserId))
+        #expect(participantIds.contains(Self.testCurrentUserId))
         #expect(participantIds.contains(Self.testUserId.uuidString))
         #expect(participantIds.contains(Self.testUserId2.uuidString))
         #expect(participantIds.contains(Self.testUserId3.uuidString))
@@ -663,7 +671,7 @@ struct AddExpenseViewModelTests {
 
         await vm.fetchGroups()
 
-        #expect(mockGroup.lastFetchGroupsUserId == AddExpenseViewModel.currentUserId)
+        #expect(mockGroup.lastFetchGroupsUserId == Self.testCurrentUserId)
     }
 
     @Test func fetchMembersSetsMembersOnSuccess() async {
@@ -756,5 +764,41 @@ struct AddExpenseViewModelTests {
         #expect(request?.p_currency == "USD")
         #expect(request?.p_expenses[0].participants.count == 4)
         #expect(request?.p_expenses[1].participants.count == 4)
+    }
+
+    @Test func usesInjectedUserIdForFetchingGroups() async {
+        let customUserId = "custom-user-123"
+        let mockGroup = MockGroupService()
+        let vm = makeViewModel(currentUserId: customUserId, groupService: mockGroup)
+
+        await vm.fetchGroups()
+
+        #expect(mockGroup.lastFetchGroupsUserId == customUserId)
+    }
+
+    @Test func usesInjectedUserIdForSavingPersonalExpense() async {
+        let customUserId = "custom-user-456"
+        let mock = MockExpenseService()
+        let vm = makeViewModel(currentUserId: customUserId, expenseService: mock)
+        vm.expenseItems[0].amount = "25.50"
+        vm.selectedGroup = nil
+
+        await vm.saveExpense()
+
+        #expect(mock.lastPersonalExpenseRequest?.p_user_id == customUserId)
+    }
+
+    @Test func usesInjectedUserIdForSavingGroupExpense() async {
+        let customUserId = "custom-user-789"
+        let mock = MockExpenseService()
+        let vm = makeViewModel(currentUserId: customUserId, expenseService: mock)
+        vm.expenseItems[0].amount = "60.00"
+        vm.selectedGroup = Self.testGroup
+        vm.members = Self.testMembers
+        vm.expenseItems[0].splitMethod = .equal
+
+        await vm.saveExpense()
+
+        #expect(mock.lastSplitExpenseRequest?.p_user_id == customUserId)
     }
 }
