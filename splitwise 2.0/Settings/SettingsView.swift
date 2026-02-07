@@ -5,7 +5,30 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: SpacingTokens.lg) {
+            VStack(spacing: 0) {
+                NavigationLink(destination: ManageCategoriesView()) {
+                    HStack {
+                        Text("Manage Categories")
+                            .font(TypographyTokens.bodyLarge.font)
+                            .tracking(TypographyTokens.bodyLarge.tracking)
+                            .foregroundColor(ColorTokens.textPrimary)
+
+                        Spacer()
+
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: IconTokens.sm))
+                            .foregroundColor(ColorTokens.textTertiary)
+                    }
+                    .padding(.vertical, SpacingTokens.md)
+                    .padding(.horizontal, SpacingTokens.lg)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                Divider()
+                    .background(ColorTokens.gray200)
+                    .padding(.leading, SpacingTokens.lg)
+
                 Spacer()
 
                 BMButton("Log Out", style: .primary) {
@@ -14,13 +37,15 @@ struct SettingsView: View {
                     }
                 }
                 .padding(.horizontal, SpacingTokens.lg)
-
-                Spacer()
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(ColorTokens.backgroundPrimary)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
         }
     }
+}
+
+#Preview {
+    SettingsView(authViewModel: AuthViewModel(authService: MockAuthService()))
 }
