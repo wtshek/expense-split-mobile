@@ -64,13 +64,15 @@ struct AddExpenseViewModelTests {
         currentUserId: String = testCurrentUserId,
         expenseService: ExpenseServiceProtocol = MockExpenseService(),
         groupService: GroupServiceProtocol = MockGroupService(),
-        categoryService: CategoryServiceProtocol = MockCategoryService()
+        categoryService: CategoryServiceProtocol = MockCategoryService(),
+        editingExpense: Expense? = nil
     ) -> AddExpenseViewModel {
         AddExpenseViewModel(
             currentUserId: currentUserId,
             expenseService: expenseService,
             groupService: groupService,
-            categoryService: categoryService
+            categoryService: categoryService,
+            editingExpense: editingExpense
         )
     }
 
@@ -912,5 +914,246 @@ struct AddExpenseViewModelTests {
         await vm.fetchCategories()
 
         #expect(mockCat.lastFetchCategoriesUserId == Self.testCurrentUserId)
+    }
+
+    private static let testExpenseId = UUID(uuidString: "ee000000-0000-0000-0000-000000000001")!
+
+    private static var testExpense: Expense {
+        Expense(
+            id: testExpenseId,
+            amount: 42.50,
+            category: testCategoryFood,
+            description: "Test lunch",
+            date: Date(),
+            currency: "USD"
+        )
+    }
+
+    private static var testExpenseDetail: ExpenseDetail {
+        ExpenseDetail(
+            expense: ExpenseDetailData(
+                id: testExpenseId,
+                paid_by: UUID(uuidString: testCurrentUserId)!,
+                amount: 42.50,
+                currency: "USD",
+                category: "Food & Dining",
+                description: "Test lunch",
+                date: "2026-02-08",
+                split_type: nil,
+                group_id: nil
+            ),
+            splits: []
+        )
+    }
+
+    private static var testGroupExpenseDetail: ExpenseDetail {
+        ExpenseDetail(
+            expense: ExpenseDetailData(
+                id: testExpenseId,
+                paid_by: UUID(uuidString: testCurrentUserId)!,
+                amount: 60.0,
+                currency: "USD",
+                category: "Entertainment",
+                description: "Movie",
+                date: "2026-02-08",
+                split_type: "equal",
+                group_id: testGroupId
+            ),
+            splits: [
+                ExpenseSplitDetail(user_id: testUserId, display_name: "Alice", amount: 20.0, percentage: nil, is_settled: false),
+                ExpenseSplitDetail(user_id: testUserId2, display_name: "Bob", amount: 20.0, percentage: nil, is_settled: false),
+                ExpenseSplitDetail(user_id: testUserId3, display_name: "Charlie", amount: 20.0, percentage: nil, is_settled: false),
+            ]
+        )
+    }
+
+    private static var testSettledExpenseDetail: ExpenseDetail {
+        ExpenseDetail(
+            expense: ExpenseDetailData(
+                id: testExpenseId,
+                paid_by: UUID(uuidString: testCurrentUserId)!,
+                amount: 60.0,
+                currency: "USD",
+                category: "Entertainment",
+                description: "Movie",
+                date: "2026-02-08",
+                split_type: "equal",
+                group_id: testGroupId
+            ),
+            splits: [
+                ExpenseSplitDetail(user_id: testUserId, display_name: "Alice", amount: 20.0, percentage: nil, is_settled: true),
+                ExpenseSplitDetail(user_id: testUserId2, display_name: "Bob", amount: 20.0, percentage: nil, is_settled: false),
+                ExpenseSplitDetail(user_id: testUserId3, display_name: "Charlie", amount: 20.0, percentage: nil, is_settled: false),
+            ]
+        )
+    }
+
+    @Test func editModeDefaultEditingExpenseIsNil() {
+        let vm = makeViewModel()
+        #expect(vm.editingExpense == nil)
+    }
+
+    @Test func editModeIsEditModeIsFalseByDefault() {
+        let vm = makeViewModel()
+        #expect(vm.isEditMode == false)
+    }
+
+    @Test func editModeIsEditModeIsTrueWhenExpenseProvided() {
+        let vm = makeViewModel(editingExpense: Self.testExpense)
+        #expect(vm.isEditMode == true)
+    }
+
+    @Test func editModeDefaultIsLoadingDetailsIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.isLoadingDetails == false)
+    }
+
+    @Test func editModeDefaultIsDeletingIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.isDeleting == false)
+    }
+
+    @Test func editModeDefaultShowDeleteConfirmationIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.showDeleteConfirmation == false)
+    }
+
+    @Test func editModeDefaultDidDeleteIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.didDelete == false)
+    }
+
+    @Test func editModeDefaultHasSettledSplitsIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.hasSettledSplits == false)
+    }
+
+    @Test func loadExpenseDetailsPopulatesPersonalExpense() async {
+        let mock = MockExpenseService()
+        mock.expenseDetailToReturn = Self.testExpenseDetail
+        let vm = makeViewModel(expenseService: mock, editingExpense: Self.testExpense)
+
+        await vm.loadExpenseDetails()
+
+        #expect(vm.expenseItems[0].amount == "42.5")
+        #expect(vm.expenseItems[0].note == "Test lunch")
+        #expect(vm.selectedGroup == nil)
+        #expect(vm.isLoadingDetails == false)
+        #expect(mock.fetchExpenseDetailsCallCount == 1)
+    }
+
+    @Test func loadExpenseDetailsPopulatesGroupExpense() async {
+        let mock = MockExpenseService()
+        mock.expenseDetailToReturn = Self.testGroupExpenseDetail
+        let mockGroup = MockGroupService()
+        mockGroup.groupsToReturn = [Self.testGroup]
+        mockGroup.membersToReturn = Self.testMembers
+        let vm = makeViewModel(expenseService: mock, groupService: mockGroup, editingExpense: Self.testExpense)
+
+        await vm.loadExpenseDetails()
+
+        #expect(vm.expenseItems[0].amount == "60.0")
+        #expect(vm.expenseItems[0].splitMethod == .equal)
+        #expect(vm.selectedGroup?.id == Self.testGroupId)
+    }
+
+    @Test func loadExpenseDetailsSetsHasSettledSplitsWhenSettled() async {
+        let mock = MockExpenseService()
+        mock.expenseDetailToReturn = Self.testSettledExpenseDetail
+        let mockGroup = MockGroupService()
+        mockGroup.groupsToReturn = [Self.testGroup]
+        mockGroup.membersToReturn = Self.testMembers
+        let vm = makeViewModel(expenseService: mock, groupService: mockGroup, editingExpense: Self.testExpense)
+
+        await vm.loadExpenseDetails()
+
+        #expect(vm.hasSettledSplits == true)
+    }
+
+    @Test func loadExpenseDetailsSetsErrorOnFailure() async {
+        let mock = MockExpenseService()
+        mock.shouldThrow = true
+        let vm = makeViewModel(expenseService: mock, editingExpense: Self.testExpense)
+
+        await vm.loadExpenseDetails()
+
+        #expect(vm.showError == true)
+        #expect(vm.isLoadingDetails == false)
+    }
+
+    @Test func updateExpenseCallsServiceWithCorrectRequest() async {
+        let mock = MockExpenseService()
+        mock.expenseDetailToReturn = Self.testExpenseDetail
+        let vm = makeViewModel(expenseService: mock, editingExpense: Self.testExpense)
+        vm.expenseItems[0].amount = "55.00"
+        vm.expenseItems[0].note = "Updated lunch"
+
+        await vm.updateExpense()
+
+        #expect(mock.updateExpenseCallCount == 1)
+        #expect(mock.lastUpdateExpenseRequest?.p_expense_id == Self.testExpenseId.uuidString)
+        #expect(mock.lastUpdateExpenseRequest?.p_amount == 55.0)
+    }
+
+    @Test func updateExpenseSetsDidSaveOnSuccess() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock, editingExpense: Self.testExpense)
+        vm.expenseItems[0].amount = "55.00"
+
+        await vm.updateExpense()
+
+        #expect(vm.didSave == true)
+    }
+
+    @Test func updateExpenseSetsErrorOnFailure() async {
+        let mock = MockExpenseService()
+        mock.shouldThrow = true
+        let vm = makeViewModel(expenseService: mock, editingExpense: Self.testExpense)
+        vm.expenseItems[0].amount = "55.00"
+
+        await vm.updateExpense()
+
+        #expect(vm.showError == true)
+    }
+
+    @Test func deleteExpenseCallsService() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock, editingExpense: Self.testExpense)
+
+        await vm.deleteExpense()
+
+        #expect(mock.deleteExpenseCallCount == 1)
+        #expect(mock.lastDeleteExpenseRequest?.p_expense_id == Self.testExpenseId.uuidString)
+    }
+
+    @Test func deleteExpenseSetsDidDelete() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock, editingExpense: Self.testExpense)
+
+        await vm.deleteExpense()
+
+        #expect(vm.didDelete == true)
+    }
+
+    @Test func deleteExpenseSetsErrorOnFailure() async {
+        let mock = MockExpenseService()
+        mock.shouldThrow = true
+        let vm = makeViewModel(expenseService: mock, editingExpense: Self.testExpense)
+
+        await vm.deleteExpense()
+
+        #expect(vm.showError == true)
+        #expect(vm.didDelete == false)
+    }
+
+    @Test func saveExpenseCallsUpdateWhenInEditMode() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock, editingExpense: Self.testExpense)
+        vm.expenseItems[0].amount = "25.50"
+
+        await vm.saveExpense()
+
+        #expect(mock.updateExpenseCallCount == 1)
+        #expect(mock.addPersonalExpenseCallCount == 0)
     }
 }

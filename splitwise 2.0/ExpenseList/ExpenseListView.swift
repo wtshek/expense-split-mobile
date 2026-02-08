@@ -35,6 +35,11 @@ struct ExpenseListView: View {
             } message: {
                 Text(viewModel.errorMessage ?? "An unexpected error occurred.")
             }
+            .sheet(item: $viewModel.expenseToEdit, onDismiss: {
+                Task { await viewModel.fetchExpenses() }
+            }) { expense in
+                AddExpenseView(authViewModel: authViewModel, editingExpense: expense)
+            }
         }
     }
 

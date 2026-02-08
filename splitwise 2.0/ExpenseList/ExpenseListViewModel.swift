@@ -26,6 +26,7 @@ class ExpenseListViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
     @Published var showError: Bool = false
+    @Published var expenseToEdit: Expense? = nil
 
     private let calendar = Calendar.current
     private let expenseService: ExpenseServiceProtocol

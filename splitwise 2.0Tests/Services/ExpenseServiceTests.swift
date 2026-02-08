@@ -186,4 +186,121 @@ struct ExpenseServiceTests {
             #expect(error is MockExpenseServiceError)
         }
     }
+
+    private static let testExpenseId = UUID(uuidString: "aa000000-0000-0000-0000-000000000001")!
+
+    private static let testExpenseDetail = ExpenseDetail(
+        expense: ExpenseDetailData(
+            id: testExpenseId,
+            paid_by: UUID(),
+            amount: 50.0,
+            currency: "USD",
+            category: "Food & Dining",
+            description: "Lunch",
+            date: "2026-02-08",
+            split_type: "equal",
+            group_id: nil
+        ),
+        splits: [
+            ExpenseSplitDetail(
+                user_id: UUID(),
+                display_name: "Alice",
+                amount: 25.0,
+                percentage: nil,
+                is_settled: false
+            )
+        ]
+    )
+
+    @Test func fetchExpenseDetailsReturnsConfiguredData() async throws {
+        let mock = MockExpenseService()
+        mock.expenseDetailToReturn = Self.testExpenseDetail
+
+        let result = try await mock.fetchExpenseDetails(expenseId: Self.testExpenseId.uuidString)
+
+        #expect(result.expense.id == Self.testExpenseId)
+        #expect(result.splits.count == 1)
+    }
+
+    @Test func fetchExpenseDetailsTracksCallCount() async throws {
+        let mock = MockExpenseService()
+        mock.expenseDetailToReturn = Self.testExpenseDetail
+
+        _ = try await mock.fetchExpenseDetails(expenseId: "any")
+        #expect(mock.fetchExpenseDetailsCallCount == 1)
+
+        _ = try await mock.fetchExpenseDetails(expenseId: "any")
+        #expect(mock.fetchExpenseDetailsCallCount == 2)
+    }
+
+    @Test func fetchExpenseDetailsThrowsWhenConfigured() async {
+        let mock = MockExpenseService()
+        mock.shouldThrow = true
+
+        await #expect(throws: MockExpenseServiceError.self) {
+            try await mock.fetchExpenseDetails(expenseId: "any")
+        }
+    }
+
+    @Test func updateExpenseTracksCallCountAndRequest() async throws {
+        let mock = MockExpenseService()
+        let request = UpdateExpenseRequest(
+            p_expense_id: Self.testExpenseId.uuidString,
+            p_amount: 55.0,
+            p_category: "Food & Dining",
+            p_description: "Updated lunch",
+            p_date: "2026-02-08",
+            p_currency: "USD",
+            p_split_type: nil,
+            p_participants: nil,
+            p_group_id: nil
+        )
+
+        try await mock.updateExpense(request)
+
+        #expect(mock.updateExpenseCallCount == 1)
+        #expect(mock.lastUpdateExpenseRequest?.p_expense_id == Self.testExpenseId.uuidString)
+    }
+
+    @Test func updateExpenseThrowsWhenConfigured() async {
+        let mock = MockExpenseService()
+        mock.shouldThrow = true
+
+        let request = UpdateExpenseRequest(
+            p_expense_id: "any",
+            p_amount: 10.0,
+            p_category: "Other",
+            p_description: "Test",
+            p_date: "2026-01-01",
+            p_currency: "USD",
+            p_split_type: nil,
+            p_participants: nil,
+            p_group_id: nil
+        )
+
+        await #expect(throws: MockExpenseServiceError.self) {
+            try await mock.updateExpense(request)
+        }
+    }
+
+    @Test func deleteExpenseTracksCallCountAndRequest() async throws {
+        let mock = MockExpenseService()
+        let request = DeleteExpenseRequest(p_expense_id: Self.testExpenseId.uuidString)
+
+        try await mock.deleteExpense(request)
+
+        #expect(mock.deleteExpenseCallCount == 1)
+        #expect(mock.lastDeleteExpenseRequest?.p_expense_id == Self.testExpenseId.uuidString)
+    }
+
+    @Test func deleteExpenseThrowsWhenConfigured() async {
+        let mock = MockExpenseService()
+        mock.shouldThrow = true
+
+        let request = DeleteExpenseRequest(p_expense_id: "any")
+
+        await #expect(throws: MockExpenseServiceError.self) {
+            try await mock.deleteExpense(request)
+        }
+    }
 }

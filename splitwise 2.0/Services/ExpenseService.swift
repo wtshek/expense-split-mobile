@@ -7,6 +7,9 @@ protocol ExpenseServiceProtocol: Sendable {
     func addPersonalExpensesBatch(_ request: BatchPersonalExpenseRequest) async throws
     func addExpensesWithSplitBatch(_ request: BatchSplitExpenseRequest) async throws
     func fetchExpenses(for userId: String) async throws -> [Expense]
+    func fetchExpenseDetails(expenseId: String) async throws -> ExpenseDetail
+    func updateExpense(_ request: UpdateExpenseRequest) async throws
+    func deleteExpense(_ request: DeleteExpenseRequest) async throws
 }
 
 struct ExpenseResponse: Codable {
@@ -63,6 +66,22 @@ struct SupabaseExpenseService: ExpenseServiceProtocol {
             .value
         return responses.map { $0.toExpense() }
     }
+
+    func fetchExpenseDetails(expenseId: String) async throws -> ExpenseDetail {
+        let result: ExpenseDetail = try await supabase
+            .rpc("get_expense_details", params: ["p_expense_id": expenseId])
+            .execute()
+            .value
+        return result
+    }
+
+    func updateExpense(_ request: UpdateExpenseRequest) async throws {
+        try await supabase.rpc("update_expense", params: request).execute()
+    }
+
+    func deleteExpense(_ request: DeleteExpenseRequest) async throws {
+        try await supabase.rpc("delete_expense", params: request).execute()
+    }
 }
 
 enum MockExpenseServiceError: Error {
@@ -79,6 +98,13 @@ final class MockExpenseService: ExpenseServiceProtocol, @unchecked Sendable {
     var expensesToReturn: [Expense] = []
     var fetchExpensesCallCount = 0
     var lastFetchExpensesUserId: String?
+
+    var expenseDetailToReturn: ExpenseDetail?
+    var fetchExpenseDetailsCallCount = 0
+    var updateExpenseCallCount = 0
+    var lastUpdateExpenseRequest: UpdateExpenseRequest?
+    var deleteExpenseCallCount = 0
+    var lastDeleteExpenseRequest: DeleteExpenseRequest?
 
     func addPersonalExpense(_ request: PersonalExpenseRequest) async throws {
         if shouldThrow { throw MockExpenseServiceError.forced }
@@ -114,5 +140,23 @@ final class MockExpenseService: ExpenseServiceProtocol, @unchecked Sendable {
         fetchExpensesCallCount += 1
         lastFetchExpensesUserId = userId
         return expensesToReturn
+    }
+
+    func fetchExpenseDetails(expenseId: String) async throws -> ExpenseDetail {
+        if shouldThrow { throw MockExpenseServiceError.forced }
+        fetchExpenseDetailsCallCount += 1
+        return expenseDetailToReturn!
+    }
+
+    func updateExpense(_ request: UpdateExpenseRequest) async throws {
+        if shouldThrow { throw MockExpenseServiceError.forced }
+        updateExpenseCallCount += 1
+        lastUpdateExpenseRequest = request
+    }
+
+    func deleteExpense(_ request: DeleteExpenseRequest) async throws {
+        if shouldThrow { throw MockExpenseServiceError.forced }
+        deleteExpenseCallCount += 1
+        lastDeleteExpenseRequest = request
     }
 }

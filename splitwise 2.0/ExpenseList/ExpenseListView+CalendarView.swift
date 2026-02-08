@@ -87,7 +87,10 @@ extension ExpenseListView {
                     .padding(.vertical, SpacingTokens.xl)
             } else {
                 ForEach(expenses) { expense in
-                    expenseRow(expense)
+                    Button { viewModel.expenseToEdit = expense } label: {
+                        expenseRow(expense)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }

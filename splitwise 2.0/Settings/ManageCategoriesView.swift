@@ -59,6 +59,11 @@ struct ManageCategoriesView: View {
             .presentationBackground(ColorTokens.backgroundPrimary)
             .presentationDragIndicator(.visible)
         }
+        .alert("Error", isPresented: $viewModel.showError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(viewModel.errorMessage ?? "Something went wrong")
+        }
     }
 
     private var emptyState: some View {

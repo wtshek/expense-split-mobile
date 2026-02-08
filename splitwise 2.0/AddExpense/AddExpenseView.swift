@@ -5,10 +5,10 @@ struct AddExpenseView: View {
     @ObservedObject var authViewModel: AuthViewModel
     @StateObject var viewModel: AddExpenseViewModel
 
-    init(authViewModel: AuthViewModel) {
+    init(authViewModel: AuthViewModel, editingExpense: Expense? = nil) {
         self.authViewModel = authViewModel
         let userId = authViewModel.currentUser?.idString ?? ""
-        _viewModel = StateObject(wrappedValue: AddExpenseViewModel(currentUserId: userId))
+        _viewModel = StateObject(wrappedValue: AddExpenseViewModel(currentUserId: userId, editingExpense: editingExpense))
     }
 
     var body: some View {
@@ -16,6 +16,18 @@ struct AddExpenseView: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(spacing: 0) {
+                        if viewModel.hasSettledSplits {
+                            HStack {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundColor(.orange)
+                                Text("This expense has settled splits. Editing or deleting may affect settlement records.")
+                                    .bmTypography(TypographyTokens.bodySmall)
+                                    .foregroundColor(.orange)
+                            }
+                            .padding(.horizontal, SpacingTokens.lg)
+                            .padding(.vertical, SpacingTokens.sm)
+                        }
+
                         groupRow
                         Divider().padding(.leading, SpacingTokens.section)
                         dateRow
@@ -25,11 +37,38 @@ struct AddExpenseView: View {
                             expenseItemSection(for: item, index: index)
                         }
 
-                        Divider().padding(.leading, SpacingTokens.section)
-                        addMoreButton
+                        if !viewModel.isEditMode {
+                            Divider().padding(.leading, SpacingTokens.section)
+                            addMoreButton
+                        }
                     }
                     .padding(.top, SpacingTokens.lg)
                     .padding(.bottom, SpacingTokens.xxxl)
+                }
+                .overlay {
+                    if viewModel.isLoadingDetails {
+                        ProgressView()
+                    }
+                }
+
+                if viewModel.isEditMode {
+                    Button {
+                        viewModel.showDeleteConfirmation = true
+                    } label: {
+                        HStack {
+                            if viewModel.isDeleting {
+                                ProgressView().tint(.red)
+                            } else {
+                                Text("Delete Expense")
+                                    .font(TypographyTokens.labelLarge.font)
+                            }
+                        }
+                        .foregroundColor(.red)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, SpacingTokens.lg)
+                    }
+                    .disabled(viewModel.isDeleting)
+                    .padding(.horizontal, SpacingTokens.lg)
                 }
 
                 saveButton
@@ -58,12 +97,28 @@ struct AddExpenseView: View {
             } message: {
                 Text(viewModel.errorMessage ?? "An unexpected error occurred.")
             }
+            .alert("Delete Expense", isPresented: $viewModel.showDeleteConfirmation) {
+                Button("Delete", role: .destructive) {
+                    Task { await viewModel.deleteExpense() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Are you sure you want to delete this expense? This cannot be undone.")
+            }
             .task {
                 await viewModel.fetchGroups()
                 await viewModel.fetchCategories()
+                if viewModel.isEditMode {
+                    await viewModel.loadExpenseDetails()
+                }
             }
             .onChange(of: viewModel.didSave) { _, didSave in
                 if didSave {
+                    dismiss()
+                }
+            }
+            .onChange(of: viewModel.didDelete) { _, didDelete in
+                if didDelete {
                     dismiss()
                 }
             }
@@ -160,7 +215,7 @@ struct AddExpenseView: View {
                     ProgressView()
                         .tint(ColorTokens.primaryContrast)
                 } else {
-                    Text("Save Expense")
+                    Text(viewModel.isEditMode ? "Save Changes" : "Save Expense")
                         .font(TypographyTokens.labelLarge.font)
                         .tracking(TypographyTokens.labelLarge.tracking)
                 }

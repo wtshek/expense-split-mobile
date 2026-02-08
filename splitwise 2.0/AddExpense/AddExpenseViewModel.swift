@@ -22,6 +22,14 @@ class AddExpenseViewModel: ObservableObject {
     @Published var isLoadingMembers: Bool = false
     @Published var categories: [Category] = []
     @Published var isLoadingCategories: Bool = false
+    @Published var isLoadingDetails: Bool = false
+    @Published var isDeleting: Bool = false
+    @Published var showDeleteConfirmation: Bool = false
+    @Published var didDelete: Bool = false
+    @Published var hasSettledSplits: Bool = false
+
+    let editingExpense: Expense?
+    var isEditMode: Bool { editingExpense != nil }
 
     private let expenseService: ExpenseServiceProtocol
     private let groupService: GroupServiceProtocol
@@ -31,12 +39,14 @@ class AddExpenseViewModel: ObservableObject {
         currentUserId: String,
         expenseService: ExpenseServiceProtocol = SupabaseExpenseService(),
         groupService: GroupServiceProtocol = SupabaseGroupService(),
-        categoryService: CategoryServiceProtocol = SupabaseCategoryService()
+        categoryService: CategoryServiceProtocol = SupabaseCategoryService(),
+        editingExpense: Expense? = nil
     ) {
         self.currentUserId = currentUserId
         self.expenseService = expenseService
         self.groupService = groupService
         self.categoryService = categoryService
+        self.editingExpense = editingExpense
     }
 
     var isValid: Bool {
@@ -140,7 +150,116 @@ class AddExpenseViewModel: ObservableObject {
         }
     }
 
+    func loadExpenseDetails() async {
+        guard let expense = editingExpense else { return }
+
+        isLoadingDetails = true
+        defer { isLoadingDetails = false }
+
+        do {
+            let detail = try await expenseService.fetchExpenseDetails(expenseId: expense.id.uuidString)
+
+            expenseItems[0].amount = "\(detail.expense.amount)"
+            expenseItems[0].note = detail.expense.description ?? ""
+
+            if categories.isEmpty {
+                await fetchCategories()
+            }
+            if let categoryName = detail.expense.category {
+                expenseItems[0].selectedCategory = categories.first { $0.displayName == categoryName }
+            }
+
+            if let dateString = detail.expense.date {
+                let formatter = DateFormatter()
+                formatter.dateFormat = "yyyy-MM-dd"
+                if let parsed = formatter.date(from: dateString) {
+                    self.date = parsed
+                }
+            }
+
+            if let groupId = detail.expense.group_id {
+                if groups.isEmpty {
+                    await fetchGroups()
+                }
+                selectedGroup = groups.first { $0.id == groupId }
+                if selectedGroup != nil {
+                    await fetchMembers(for: groupId.uuidString)
+                }
+
+                if let splitTypeStr = detail.expense.split_type {
+                    switch splitTypeStr {
+                    case "equal": expenseItems[0].splitMethod = .equal
+                    case "percentage": expenseItems[0].splitMethod = .percentage
+                    case "exact": expenseItems[0].splitMethod = .exact
+                    default: break
+                    }
+                }
+
+                initializeSplits(for: expenseItems[0].id)
+
+                for split in detail.splits {
+                    let userId = split.user_id.uuidString
+                    if detail.expense.split_type == "percentage" {
+                        expenseItems[0].percentageSplits[userId] = "\(split.percentage ?? 0)"
+                    } else if detail.expense.split_type == "exact" {
+                        expenseItems[0].exactSplits[userId] = "\(split.amount)"
+                    }
+                }
+            }
+
+            hasSettledSplits = detail.splits.contains { $0.is_settled }
+        } catch {
+            errorMessage = error.localizedDescription
+            showError = true
+        }
+    }
+
+    func updateExpense() async {
+        isSaving = true
+        defer { isSaving = false }
+
+        guard let expense = editingExpense else { return }
+
+        do {
+            let item = expenseItems[0]
+            let request = UpdateExpenseRequest(
+                p_expense_id: expense.id.uuidString,
+                p_amount: Double(item.amount) ?? 0,
+                p_category: item.selectedCategory?.displayName ?? "",
+                p_description: item.note,
+                p_date: formatDate(date),
+                p_currency: "USD",
+                p_split_type: isGroupExpense ? item.splitMethod.apiName : nil,
+                p_participants: isGroupExpense ? buildParticipants(for: item) : nil,
+                p_group_id: isGroupExpense ? selectedGroup?.id.uuidString : nil
+            )
+            try await expenseService.updateExpense(request)
+            didSave = true
+        } catch {
+            errorMessage = error.localizedDescription
+            showError = true
+        }
+    }
+
+    func deleteExpense() async {
+        isDeleting = true
+        defer { isDeleting = false }
+
+        guard let expense = editingExpense else { return }
+
+        do {
+            let request = DeleteExpenseRequest(p_expense_id: expense.id.uuidString)
+            try await expenseService.deleteExpense(request)
+            didDelete = true
+        } catch {
+            errorMessage = error.localizedDescription
+            showError = true
+        }
+    }
+
     func saveExpense() async {
+        if isEditMode { await updateExpense(); return }
+
         isSaving = true
         defer { isSaving = false }
 

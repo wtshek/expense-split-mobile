@@ -373,4 +373,23 @@ struct ExpenseListViewModelTests {
         await vm.fetchExpenses()
         #expect(mock.fetchExpensesCallCount == 2)
     }
+
+    @Test func defaultExpenseToEditIsNil() {
+        let vm = makeViewModel()
+        #expect(vm.expenseToEdit == nil)
+    }
+
+    @Test func settingExpenseToEditStoresExpense() {
+        let vm = makeViewModel()
+        let expense = Self.testExpenses[0]
+        vm.expenseToEdit = expense
+        #expect(vm.expenseToEdit?.id == expense.id)
+    }
+
+    @Test func clearingExpenseToEditSetsNil() {
+        let vm = makeViewModel()
+        vm.expenseToEdit = Self.testExpenses[0]
+        vm.expenseToEdit = nil
+        #expect(vm.expenseToEdit == nil)
+    }
 }

@@ -18,7 +18,10 @@ extension ExpenseListView {
         VStack(spacing: SpacingTokens.sm) {
             dayHeader(date: date, expenses: expenses)
             ForEach(expenses) { expense in
-                expenseRow(expense)
+                Button { viewModel.expenseToEdit = expense } label: {
+                    expenseRow(expense)
+                }
+                .buttonStyle(.plain)
             }
         }
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-struct Expense: Identifiable, Equatable {
+struct Expense: Identifiable, Equatable, Hashable {
     let id: UUID
     let amount: Double
     let category: Category?
