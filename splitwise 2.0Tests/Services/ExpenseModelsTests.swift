@@ -11,7 +11,8 @@ struct ExpenseModelsTests {
             p_category: "Food & Dining",
             p_description: "Lunch",
             p_date: "2025-01-15",
-            p_currency: "USD"
+            p_currency: "USD",
+            p_category_id: "cat-uuid-123"
         )
         let data = try JSONEncoder().encode(request)
         let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
@@ -22,6 +23,7 @@ struct ExpenseModelsTests {
         #expect(json["p_description"] as? String == "Lunch")
         #expect(json["p_date"] as? String == "2025-01-15")
         #expect(json["p_currency"] as? String == "USD")
+        #expect(json["p_category_id"] as? String == "cat-uuid-123")
     }
 
     @Test func splitParticipantWithPercentageEncodesCorrectly() throws {
@@ -103,11 +105,12 @@ struct ExpenseModelsTests {
             p_category: "Other",
             p_description: "test",
             p_date: "2025-01-01",
-            p_currency: "USD"
+            p_currency: "USD",
+            p_category_id: "cat-id"
         )
         let data = try JSONEncoder().encode(request)
         let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
-        #expect(json.keys.count == 6)
+        #expect(json.keys.count == 7)
     }
 
     @Test func splitExpenseRequestKeyCount() throws {
@@ -133,7 +136,8 @@ struct ExpenseModelsTests {
             category: "Food & Dining",
             description: "Lunch",
             date: "2025-03-15",
-            currency: "USD"
+            currency: "USD",
+            category_id: "cat-uuid"
         )
         let data = try JSONEncoder().encode(item)
         let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
@@ -143,13 +147,14 @@ struct ExpenseModelsTests {
         #expect(json["description"] as? String == "Lunch")
         #expect(json["date"] as? String == "2025-03-15")
         #expect(json["currency"] as? String == "USD")
-        #expect(json.keys.count == 5)
+        #expect(json["category_id"] as? String == "cat-uuid")
+        #expect(json.keys.count == 6)
     }
 
     @Test func batchPersonalExpenseRequestEncodesCorrectly() throws {
         let items = [
-            BatchPersonalExpenseItem(amount: 10.0, category: "Food & Dining", description: "Coffee", date: "2025-03-15", currency: "USD"),
-            BatchPersonalExpenseItem(amount: 20.0, category: "Transportation", description: "Uber", date: "2025-03-15", currency: "USD")
+            BatchPersonalExpenseItem(amount: 10.0, category: "Food & Dining", description: "Coffee", date: "2025-03-15", currency: "USD", category_id: nil),
+            BatchPersonalExpenseItem(amount: 20.0, category: "Transportation", description: "Uber", date: "2025-03-15", currency: "USD", category_id: nil)
         ]
         let request = BatchPersonalExpenseRequest(
             p_user_id: "abc-123",
@@ -177,7 +182,8 @@ struct ExpenseModelsTests {
             category: "Entertainment",
             description: "Movie",
             split_type: "equal",
-            participants: participants
+            participants: participants,
+            category_id: nil
         )
         let data = try JSONEncoder().encode(item)
         let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
@@ -201,8 +207,8 @@ struct ExpenseModelsTests {
             SplitParticipant(user_id: "user-2", percentage: 40.0, amount: nil)
         ]
         let items = [
-            BatchSplitExpenseItem(amount: 30.0, category: "Food & Dining", description: "Dinner", split_type: "equal", participants: participants1),
-            BatchSplitExpenseItem(amount: 15.0, category: "Entertainment", description: "Dessert", split_type: "percentage", participants: participants2)
+            BatchSplitExpenseItem(amount: 30.0, category: "Food & Dining", description: "Dinner", split_type: "equal", participants: participants1, category_id: nil),
+            BatchSplitExpenseItem(amount: 15.0, category: "Entertainment", description: "Dessert", split_type: "percentage", participants: participants2, category_id: nil)
         ]
         let request = BatchSplitExpenseRequest(
             p_user_id: "abc-123",

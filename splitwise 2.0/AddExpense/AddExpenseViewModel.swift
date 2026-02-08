@@ -20,18 +20,23 @@ class AddExpenseViewModel: ObservableObject {
     @Published var members: [GroupMemberResponse] = []
     @Published var isLoadingGroups: Bool = false
     @Published var isLoadingMembers: Bool = false
+    @Published var categories: [Category] = []
+    @Published var isLoadingCategories: Bool = false
 
     private let expenseService: ExpenseServiceProtocol
     private let groupService: GroupServiceProtocol
+    private let categoryService: CategoryServiceProtocol
 
     init(
         currentUserId: String,
         expenseService: ExpenseServiceProtocol = SupabaseExpenseService(),
-        groupService: GroupServiceProtocol = SupabaseGroupService()
+        groupService: GroupServiceProtocol = SupabaseGroupService(),
+        categoryService: CategoryServiceProtocol = SupabaseCategoryService()
     ) {
         self.currentUserId = currentUserId
         self.expenseService = expenseService
         self.groupService = groupService
+        self.categoryService = categoryService
     }
 
     var isValid: Bool {
@@ -121,6 +126,20 @@ class AddExpenseViewModel: ObservableObject {
         }
     }
 
+    func fetchCategories() async {
+        guard !currentUserId.isEmpty else { return }
+
+        isLoadingCategories = true
+        defer { isLoadingCategories = false }
+
+        do {
+            categories = try await categoryService.fetchCategories(for: currentUserId)
+        } catch {
+            errorMessage = error.localizedDescription
+            showError = true
+        }
+    }
+
     func saveExpense() async {
         isSaving = true
         defer { isSaving = false }
@@ -153,10 +172,11 @@ class AddExpenseViewModel: ObservableObject {
         let request = PersonalExpenseRequest(
             p_user_id: currentUserId,
             p_amount: Double(item.amount) ?? 0,
-            p_category: item.selectedCategory.apiName,
+            p_category: item.selectedCategory?.displayName ?? "",
             p_description: item.note,
             p_date: formatDate(date),
-            p_currency: "USD"
+            p_currency: "USD",
+            p_category_id: item.selectedCategory?.id.uuidString
         )
         try await expenseService.addPersonalExpense(request)
     }
@@ -166,7 +186,7 @@ class AddExpenseViewModel: ObservableObject {
         let request = SplitExpenseRequest(
             p_user_id: currentUserId,
             p_amount: Double(item.amount) ?? 0,
-            p_category: item.selectedCategory.apiName,
+            p_category: item.selectedCategory?.displayName ?? "",
             p_description: item.note,
             p_date: formatDate(date),
             p_currency: "USD",
@@ -182,10 +202,11 @@ class AddExpenseViewModel: ObservableObject {
         let items = expenseItems.map { item in
             BatchPersonalExpenseItem(
                 amount: Double(item.amount) ?? 0,
-                category: item.selectedCategory.apiName,
+                category: item.selectedCategory?.displayName ?? "",
                 description: item.note,
                 date: dateStr,
-                currency: "USD"
+                currency: "USD",
+                category_id: item.selectedCategory?.id.uuidString
             )
         }
         let request = BatchPersonalExpenseRequest(
@@ -199,10 +220,11 @@ class AddExpenseViewModel: ObservableObject {
         let items = expenseItems.map { item in
             BatchSplitExpenseItem(
                 amount: Double(item.amount) ?? 0,
-                category: item.selectedCategory.apiName,
+                category: item.selectedCategory?.displayName ?? "",
                 description: item.note,
                 split_type: item.splitMethod.apiName,
-                participants: buildParticipants(for: item)
+                participants: buildParticipants(for: item),
+                category_id: item.selectedCategory?.id.uuidString
             )
         }
         let request = BatchSplitExpenseRequest(

@@ -60,6 +60,7 @@ struct AddExpenseView: View {
             }
             .task {
                 await viewModel.fetchGroups()
+                await viewModel.fetchCategories()
             }
             .onChange(of: viewModel.didSave) { _, didSave in
                 if didSave {

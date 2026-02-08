@@ -360,4 +360,17 @@ struct ExpenseListViewModelTests {
         #expect(vm.expenses.count == 1)
         #expect(vm.expenses[0].description == "Initial")
     }
+
+    @Test func fetchExpensesCanBeCalledMultipleTimes() async {
+        let mock = MockExpenseService()
+        mock.expensesToReturn = Self.testExpenses
+        let vm = makeViewModel(expenseService: mock, expenses: [])
+
+        await vm.fetchExpenses()
+        #expect(mock.fetchExpensesCallCount == 1)
+        #expect(vm.expenses.count == 7)
+
+        await vm.fetchExpenses()
+        #expect(mock.fetchExpensesCallCount == 2)
+    }
 }

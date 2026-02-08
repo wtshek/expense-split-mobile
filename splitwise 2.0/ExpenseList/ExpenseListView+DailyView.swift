@@ -48,12 +48,12 @@ extension ExpenseListView {
 
     func expenseRow(_ expense: Expense) -> some View {
         HStack(spacing: SpacingTokens.md) {
-            Image(systemName: expense.category.iconName)
-                .foregroundColor(expense.category.color)
+            Image(systemName: expense.category?.iconName ?? "ellipsis.circle.fill")
+                .foregroundColor(expense.category?.color ?? ColorTokens.categoryOther)
                 .frame(width: 24, height: 24)
 
             VStack(alignment: .leading, spacing: SpacingTokens.xxs) {
-                Text(expense.category.displayName)
+                Text(expense.category?.displayName ?? "Uncategorized")
                     .bmTypography(TypographyTokens.labelMedium)
                     .foregroundColor(ColorTokens.textPrimary)
                 Text(expense.description)

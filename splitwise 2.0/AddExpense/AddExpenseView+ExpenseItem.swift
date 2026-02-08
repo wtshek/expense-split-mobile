@@ -47,11 +47,11 @@ extension AddExpenseView {
             HStack(spacing: SpacingTokens.md) {
                 ZStack {
                     Circle()
-                        .fill(ColorTokens.gray200)
+                        .fill(item.selectedCategory?.color ?? ColorTokens.gray200)
                         .frame(width: 36, height: 36)
-                    Image(systemName: item.selectedCategory.iconName)
+                    Image(systemName: item.selectedCategory?.iconName ?? "ellipsis.circle.fill")
                         .font(.system(size: 16))
-                        .foregroundColor(ColorTokens.textSecondary)
+                        .foregroundColor(item.selectedCategory != nil ? ColorTokens.white : ColorTokens.textSecondary)
                 }
 
                 Text("Category")
@@ -61,10 +61,10 @@ extension AddExpenseView {
 
                 Spacer()
 
-                Text(item.selectedCategory.displayName)
+                Text(item.selectedCategory?.displayName ?? "Select")
                     .font(TypographyTokens.bodyLarge.font)
                     .tracking(TypographyTokens.bodyLarge.tracking)
-                    .foregroundColor(ColorTokens.textPrimary)
+                    .foregroundColor(item.selectedCategory != nil ? ColorTokens.textPrimary : ColorTokens.textTertiary)
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))

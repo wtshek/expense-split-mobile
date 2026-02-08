@@ -3,9 +3,11 @@ import SwiftUI
 struct ExpenseListView: View {
     @ObservedObject var authViewModel: AuthViewModel
     @StateObject var viewModel: ExpenseListViewModel
+    var refreshTrigger: UUID
 
-    init(authViewModel: AuthViewModel) {
+    init(authViewModel: AuthViewModel, refreshTrigger: UUID = UUID()) {
         self.authViewModel = authViewModel
+        self.refreshTrigger = refreshTrigger
         let userId = authViewModel.currentUser?.idString ?? ""
         _viewModel = StateObject(wrappedValue: ExpenseListViewModel(currentUserId: userId))
     }
@@ -22,6 +24,11 @@ struct ExpenseListView: View {
             .background(ColorTokens.backgroundPrimary)
             .task {
                 await viewModel.fetchExpenses()
+            }
+            .onChange(of: refreshTrigger) { _, _ in
+                Task {
+                    await viewModel.fetchExpenses()
+                }
             }
             .alert("Error", isPresented: $viewModel.showError) {
                 Button("OK", role: .cancel) {}

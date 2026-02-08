@@ -37,8 +37,8 @@ struct MockExpenseDataTests {
     }
 
     @Test func containsMultipleCategories() {
-        let categories = Set(MockExpenseData.expenses.map { $0.category })
-        #expect(categories.count >= 3, "Expected at least 3 different categories")
+        let categoryNames = Set(MockExpenseData.expenses.compactMap { $0.category?.displayName })
+        #expect(categoryNames.count >= 3, "Expected at least 3 different categories")
     }
 
     @Test func containsMultipleDates() {

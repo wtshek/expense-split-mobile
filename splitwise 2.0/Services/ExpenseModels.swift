@@ -7,6 +7,7 @@ nonisolated struct PersonalExpenseRequest: Codable, Sendable {
     let p_description: String
     let p_date: String
     let p_currency: String
+    let p_category_id: String?
 }
 
 nonisolated struct SplitParticipant: Codable, Sendable {
@@ -33,6 +34,7 @@ nonisolated struct BatchPersonalExpenseItem: Codable, Sendable {
     let description: String
     let date: String
     let currency: String
+    let category_id: String?
 }
 
 nonisolated struct BatchPersonalExpenseRequest: Codable, Sendable {
@@ -46,6 +48,7 @@ nonisolated struct BatchSplitExpenseItem: Codable, Sendable {
     let description: String
     let split_type: String
     let participants: [SplitParticipant]
+    let category_id: String?
 }
 
 nonisolated struct BatchSplitExpenseRequest: Codable, Sendable {

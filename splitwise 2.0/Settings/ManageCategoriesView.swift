@@ -1,12 +1,21 @@
 import SwiftUI
 
 struct ManageCategoriesView: View {
-    @StateObject private var viewModel = ManageCategoriesViewModel()
+    let currentUserId: String
+    @StateObject private var viewModel: ManageCategoriesViewModel
     @Environment(\.dismiss) private var dismiss
+
+    init(currentUserId: String) {
+        self.currentUserId = currentUserId
+        _viewModel = StateObject(wrappedValue: ManageCategoriesViewModel(currentUserId: currentUserId))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            if viewModel.categories.isEmpty {
+            if viewModel.isLoading {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if viewModel.categories.isEmpty {
                 emptyState
             } else {
                 categoryList
@@ -33,16 +42,20 @@ struct ManageCategoriesView: View {
                 }
             }
         }
+        .task {
+            await viewModel.fetchCategories()
+        }
         .sheet(isPresented: $viewModel.showModal) {
             CategoryEditModal(
                 isEditing: viewModel.isEditing,
                 name: $viewModel.modalName,
                 color: $viewModel.modalColor,
+                iconName: $viewModel.modalIconName,
                 canSave: viewModel.canSave,
-                onSave: { viewModel.save() },
+                onSave: { Task { await viewModel.save() } },
                 onCancel: { viewModel.cancelModal() }
             )
-            .presentationDetents([.height(220)])
+            .presentationDetents([.height(380)])
             .presentationBackground(ColorTokens.backgroundPrimary)
             .presentationDragIndicator(.visible)
         }
@@ -79,11 +92,16 @@ struct ManageCategoriesView: View {
         }
     }
 
-    private func categoryRow(_ category: CustomCategory) -> some View {
+    private func categoryRow(_ category: Category) -> some View {
         HStack(spacing: SpacingTokens.md) {
-            Circle()
-                .fill(category.color)
-                .frame(width: 12, height: 12)
+            ZStack {
+                Circle()
+                    .fill(category.color)
+                    .frame(width: 28, height: 28)
+                Image(systemName: category.iconName)
+                    .font(.system(size: 12))
+                    .foregroundColor(ColorTokens.white)
+            }
 
             Text(category.displayName)
                 .font(TypographyTokens.bodyLarge.font)
@@ -99,7 +117,7 @@ struct ManageCategoriesView: View {
             }
             .buttonStyle(.plain)
 
-            Button(action: { viewModel.delete(category) }) {
+            Button(action: { Task { await viewModel.delete(category) } }) {
                 Image(systemName: "trash")
                     .font(.system(size: IconTokens.sm))
                     .foregroundColor(ColorTokens.error)
@@ -113,6 +131,6 @@ struct ManageCategoriesView: View {
 
 #Preview {
     NavigationStack {
-        ManageCategoriesView()
+        ManageCategoriesView(currentUserId: "preview-user-id")
     }
 }

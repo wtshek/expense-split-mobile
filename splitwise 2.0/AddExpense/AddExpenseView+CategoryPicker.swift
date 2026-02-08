@@ -1,10 +1,10 @@
 import SwiftUI
 
 extension AddExpenseView {
-    private var targetItemCategory: ExpenseCategory {
+    private var targetItemCategory: Category? {
         guard let targetId = viewModel.categoryPickerTargetItemId,
               let item = viewModel.expenseItems.first(where: { $0.id == targetId }) else {
-            return .other
+            return nil
         }
         return item.selectedCategory
     }
@@ -13,7 +13,7 @@ extension AddExpenseView {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
-                    ForEach(ExpenseCategory.allCases) { category in
+                    ForEach(viewModel.categories) { category in
                         Button {
                             if let targetId = viewModel.categoryPickerTargetItemId,
                                let index = viewModel.expenseItems.firstIndex(where: { $0.id == targetId }) {
@@ -24,11 +24,11 @@ extension AddExpenseView {
                             HStack(spacing: SpacingTokens.md) {
                                 ZStack {
                                     Circle()
-                                        .fill(ColorTokens.gray200)
+                                        .fill(category.color)
                                         .frame(width: 36, height: 36)
                                     Image(systemName: category.iconName)
                                         .font(.system(size: 16))
-                                        .foregroundColor(ColorTokens.textSecondary)
+                                        .foregroundColor(ColorTokens.white)
                                 }
 
                                 Text(category.displayName)
@@ -38,7 +38,7 @@ extension AddExpenseView {
 
                                 Spacer()
 
-                                if targetItemCategory == category {
+                                if targetItemCategory?.id == category.id {
                                     Image(systemName: "checkmark")
                                         .font(.system(size: 14, weight: .semibold))
                                         .foregroundColor(ColorTokens.textPrimary)
@@ -49,7 +49,7 @@ extension AddExpenseView {
                         }
                         .buttonStyle(.plain)
 
-                        if category != ExpenseCategory.allCases.last {
+                        if category.id != viewModel.categories.last?.id {
                             Divider().padding(.leading, SpacingTokens.section)
                         }
                     }

@@ -6,7 +6,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                NavigationLink(destination: ManageCategoriesView()) {
+                NavigationLink(destination: ManageCategoriesView(currentUserId: authViewModel.currentUser?.idString ?? "")) {
                     HStack {
                         Text("Manage Categories")
                             .font(TypographyTokens.bodyLarge.font)

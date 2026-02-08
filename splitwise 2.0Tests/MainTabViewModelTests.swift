@@ -52,4 +52,16 @@ struct MainTabViewModelTests {
         #expect(vm.selectedTab == "stats")
         #expect(vm.showAddExpense == true)
     }
+
+    @Test func defaultExpenseListRefreshIdIsNotNil() {
+        let vm = MainTabViewModel()
+        #expect(vm.expenseListRefreshId != UUID(uuidString: "00000000-0000-0000-0000-000000000000"))
+    }
+
+    @Test func onAddExpenseDismissedChangesRefreshId() {
+        let vm = MainTabViewModel()
+        let originalId = vm.expenseListRefreshId
+        vm.onAddExpenseDismissed()
+        #expect(vm.expenseListRefreshId != originalId)
+    }
 }

@@ -3,7 +3,7 @@ import Foundation
 struct ExpenseItem: Identifiable {
     var id: UUID = UUID()
     var amount: String = ""
-    var selectedCategory: ExpenseCategory = .other
+    var selectedCategory: Category? = nil
     var note: String = ""
     var splitMethod: SplitMethod = .equal
     var percentageSplits: [String: String] = [:]

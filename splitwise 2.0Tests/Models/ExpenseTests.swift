@@ -7,11 +7,20 @@ struct ExpenseTests {
     private static let testId = UUID(uuidString: "a1b2c3d4-e5f6-7890-abcd-ef1234567890")!
     private static let testDate = Date(timeIntervalSince1970: 1738368000) // Feb 1, 2026
 
+    private static let testCategory = Category(
+        id: UUID(uuidString: "c1c2c3c4-d5d6-7890-abcd-ef1234567890")!,
+        displayName: "Food & Dining",
+        iconName: "fork.knife",
+        colorHex: "FF6B6B",
+        sortOrder: 0,
+        isDefault: true
+    )
+
     private static var sampleExpense: Expense {
         Expense(
             id: testId,
             amount: 42.50,
-            category: .foodAndDining,
+            category: testCategory,
             description: "Lunch at cafe",
             date: testDate,
             currency: "CAD"
@@ -30,7 +39,7 @@ struct ExpenseTests {
 
     @Test func storesCategory() {
         let expense = Self.sampleExpense
-        #expect(expense.category == .foodAndDining)
+        #expect(expense.category?.displayName == "Food & Dining")
     }
 
     @Test func storesDescription() {
@@ -59,7 +68,7 @@ struct ExpenseTests {
         let expense2 = Expense(
             id: Self.testId,
             amount: 42.50,
-            category: .foodAndDining,
+            category: Self.testCategory,
             description: "Lunch at cafe",
             date: Self.testDate,
             currency: "CAD"
@@ -72,7 +81,7 @@ struct ExpenseTests {
         let expense2 = Expense(
             id: UUID(),
             amount: 42.50,
-            category: .foodAndDining,
+            category: Self.testCategory,
             description: "Lunch at cafe",
             date: Self.testDate,
             currency: "CAD"
@@ -85,7 +94,7 @@ struct ExpenseTests {
         let expense2 = Expense(
             id: Self.testId,
             amount: 99.99,
-            category: .foodAndDining,
+            category: Self.testCategory,
             description: "Lunch at cafe",
             date: Self.testDate,
             currency: "CAD"

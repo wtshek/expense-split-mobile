@@ -17,6 +17,8 @@ struct ExpenseResponse: Codable {
     let category: String?
     let description: String?
     let date: String?
+    let category_id: UUID?
+    let categories: CategoryResponse?
 
     func toExpense() -> Expense {
         let dateFormatter = DateFormatter()
@@ -26,7 +28,7 @@ struct ExpenseResponse: Codable {
         return Expense(
             id: id,
             amount: amount,
-            category: ExpenseCategory.from(apiName: category ?? "Other"),
+            category: categories?.toCategory(),
             description: description ?? "",
             date: parsedDate,
             currency: currency ?? "USD"
@@ -54,7 +56,7 @@ struct SupabaseExpenseService: ExpenseServiceProtocol {
     func fetchExpenses(for userId: String) async throws -> [Expense] {
         let responses: [ExpenseResponse] = try await supabase
             .from("expenses")
-            .select()
+            .select("*, categories(*)")
             .eq("paid_by", value: userId)
             .order("date", ascending: false)
             .execute()

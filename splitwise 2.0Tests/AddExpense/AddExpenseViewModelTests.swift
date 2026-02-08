@@ -12,6 +12,33 @@ struct AddExpenseViewModelTests {
     private static let testUserId3 = UUID(uuidString: "990e8400-e29b-41d4-a716-446655440000")!
     private static let testCurrentUserId = "b2c3d4e5-f6a7-8901-bcde-f12345678901"
 
+    private static let testCategoryFood = Category(
+        id: UUID(uuidString: "c1c1c1c1-0000-0000-0000-000000000001")!,
+        displayName: "Food & Dining",
+        iconName: "fork.knife",
+        colorHex: "FF6B6B",
+        sortOrder: 0,
+        isDefault: true
+    )
+
+    private static let testCategoryEntertainment = Category(
+        id: UUID(uuidString: "c1c1c1c1-0000-0000-0000-000000000002")!,
+        displayName: "Entertainment",
+        iconName: "film.fill",
+        colorHex: "96CEB4",
+        sortOrder: 3,
+        isDefault: true
+    )
+
+    private static let testCategoryTransportation = Category(
+        id: UUID(uuidString: "c1c1c1c1-0000-0000-0000-000000000003")!,
+        displayName: "Transportation",
+        iconName: "car.fill",
+        colorHex: "4ECDC4",
+        sortOrder: 1,
+        isDefault: true
+    )
+
     private static var testGroup: GroupResponse {
         GroupResponse(id: testGroupId, name: "Roommates", description: nil)
     }
@@ -36,12 +63,14 @@ struct AddExpenseViewModelTests {
     private func makeViewModel(
         currentUserId: String = testCurrentUserId,
         expenseService: ExpenseServiceProtocol = MockExpenseService(),
-        groupService: GroupServiceProtocol = MockGroupService()
+        groupService: GroupServiceProtocol = MockGroupService(),
+        categoryService: CategoryServiceProtocol = MockCategoryService()
     ) -> AddExpenseViewModel {
         AddExpenseViewModel(
             currentUserId: currentUserId,
             expenseService: expenseService,
-            groupService: groupService
+            groupService: groupService,
+            categoryService: categoryService
         )
     }
 
@@ -55,9 +84,9 @@ struct AddExpenseViewModelTests {
         #expect(vm.expenseItems[0].amount == "")
     }
 
-    @Test func defaultFirstItemCategoryIsOther() {
+    @Test func defaultFirstItemCategoryIsNil() {
         let vm = makeViewModel()
-        #expect(vm.expenseItems[0].selectedCategory == .other)
+        #expect(vm.expenseItems[0].selectedCategory == nil)
     }
 
     @Test func defaultFirstItemNoteIsEmpty() {
@@ -126,6 +155,16 @@ struct AddExpenseViewModelTests {
         #expect(vm.splitPickerTargetItemId == nil)
     }
 
+    @Test func defaultCategoriesIsEmpty() {
+        let vm = makeViewModel()
+        #expect(vm.categories.isEmpty)
+    }
+
+    @Test func defaultIsLoadingCategoriesIsFalse() {
+        let vm = makeViewModel()
+        #expect(vm.isLoadingCategories == false)
+    }
+
     @Test func addExpenseItemIncreasesCount() {
         let vm = makeViewModel()
         vm.addExpenseItem()
@@ -137,7 +176,7 @@ struct AddExpenseViewModelTests {
         vm.addExpenseItem()
         let newItem = vm.expenseItems[1]
         #expect(newItem.amount == "")
-        #expect(newItem.selectedCategory == .other)
+        #expect(newItem.selectedCategory == nil)
         #expect(newItem.note == "")
     }
 
@@ -354,7 +393,7 @@ struct AddExpenseViewModelTests {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
         vm.expenseItems[0].amount = "25.50"
-        vm.expenseItems[0].selectedCategory = .foodAndDining
+        vm.expenseItems[0].selectedCategory = Self.testCategoryFood
         vm.selectedGroup = nil
 
         await vm.saveExpense()
@@ -365,13 +404,26 @@ struct AddExpenseViewModelTests {
         #expect(mock.lastPersonalExpenseRequest?.p_amount == 25.50)
         #expect(mock.lastPersonalExpenseRequest?.p_category == "Food & Dining")
         #expect(mock.lastPersonalExpenseRequest?.p_currency == "USD")
+        #expect(mock.lastPersonalExpenseRequest?.p_category_id == Self.testCategoryFood.id.uuidString)
+    }
+
+    @Test func saveSinglePersonalExpenseWithNilCategorySendsNilCategoryId() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock)
+        vm.expenseItems[0].amount = "25.50"
+        vm.selectedGroup = nil
+
+        await vm.saveExpense()
+
+        #expect(mock.lastPersonalExpenseRequest?.p_category_id == nil)
+        #expect(mock.lastPersonalExpenseRequest?.p_category == "")
     }
 
     @Test func saveSingleGroupExpenseUsesSingleRPC() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
         vm.expenseItems[0].amount = "60.00"
-        vm.expenseItems[0].selectedCategory = .entertainment
+        vm.expenseItems[0].selectedCategory = Self.testCategoryEntertainment
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
         vm.expenseItems[0].splitMethod = .equal
@@ -384,17 +436,31 @@ struct AddExpenseViewModelTests {
         #expect(mock.lastSplitExpenseRequest?.p_user_id == Self.testCurrentUserId)
         #expect(mock.lastSplitExpenseRequest?.p_amount == 60.0)
         #expect(mock.lastSplitExpenseRequest?.p_group_id == Self.testGroupId.uuidString)
+        #expect(mock.lastSplitExpenseRequest?.p_category == "Entertainment")
+    }
+
+    @Test func saveSingleGroupExpenseWithNilCategorySendsEmptyCategory() async {
+        let mock = MockExpenseService()
+        let vm = makeViewModel(expenseService: mock)
+        vm.expenseItems[0].amount = "60.00"
+        vm.selectedGroup = Self.testGroup
+        vm.members = Self.testMembers
+        vm.expenseItems[0].splitMethod = .equal
+
+        await vm.saveExpense()
+
+        #expect(mock.lastSplitExpenseRequest?.p_category == "")
     }
 
     @Test func saveMultiplePersonalExpensesUsesBatchRPC() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
         vm.expenseItems[0].amount = "25.50"
-        vm.expenseItems[0].selectedCategory = .foodAndDining
+        vm.expenseItems[0].selectedCategory = Self.testCategoryFood
         vm.expenseItems[0].note = "Lunch"
         vm.addExpenseItem()
         vm.expenseItems[1].amount = "10.00"
-        vm.expenseItems[1].selectedCategory = .transportation
+        vm.expenseItems[1].selectedCategory = Self.testCategoryTransportation
         vm.expenseItems[1].note = "Uber"
         vm.selectedGroup = nil
 
@@ -408,20 +474,22 @@ struct AddExpenseViewModelTests {
         #expect(request?.p_expenses[0].amount == 25.50)
         #expect(request?.p_expenses[0].category == "Food & Dining")
         #expect(request?.p_expenses[0].description == "Lunch")
+        #expect(request?.p_expenses[0].category_id == Self.testCategoryFood.id.uuidString)
         #expect(request?.p_expenses[1].amount == 10.00)
         #expect(request?.p_expenses[1].category == "Transportation")
         #expect(request?.p_expenses[1].description == "Uber")
+        #expect(request?.p_expenses[1].category_id == Self.testCategoryTransportation.id.uuidString)
     }
 
     @Test func saveMultipleGroupExpensesUsesBatchRPCWithPerItemSplit() async {
         let mock = MockExpenseService()
         let vm = makeViewModel(expenseService: mock)
         vm.expenseItems[0].amount = "30.00"
-        vm.expenseItems[0].selectedCategory = .foodAndDining
+        vm.expenseItems[0].selectedCategory = Self.testCategoryFood
         vm.expenseItems[0].splitMethod = .equal
         vm.addExpenseItem()
         vm.expenseItems[1].amount = "15.00"
-        vm.expenseItems[1].selectedCategory = .entertainment
+        vm.expenseItems[1].selectedCategory = Self.testCategoryEntertainment
         vm.expenseItems[1].splitMethod = .equal
         vm.selectedGroup = Self.testGroup
         vm.members = Self.testMembers
@@ -437,9 +505,13 @@ struct AddExpenseViewModelTests {
         #expect(request?.p_expenses[0].amount == 30.0)
         #expect(request?.p_expenses[0].split_type == "equal")
         #expect(request?.p_expenses[0].participants.count == 4)
+        #expect(request?.p_expenses[0].category == "Food & Dining")
+        #expect(request?.p_expenses[0].category_id == Self.testCategoryFood.id.uuidString)
         #expect(request?.p_expenses[1].amount == 15.0)
         #expect(request?.p_expenses[1].split_type == "equal")
         #expect(request?.p_expenses[1].participants.count == 4)
+        #expect(request?.p_expenses[1].category == "Entertainment")
+        #expect(request?.p_expenses[1].category_id == Self.testCategoryEntertainment.id.uuidString)
     }
 
     @Test func saveMultipleGroupExpensesWithDifferentSplitMethods() async {
@@ -800,5 +872,45 @@ struct AddExpenseViewModelTests {
         await vm.saveExpense()
 
         #expect(mock.lastSplitExpenseRequest?.p_user_id == customUserId)
+    }
+
+    @Test func fetchCategoriesSetsCategories() async {
+        let mockCat = MockCategoryService()
+        mockCat.categoriesToReturn = [Self.testCategoryFood, Self.testCategoryEntertainment]
+        let vm = makeViewModel(categoryService: mockCat)
+
+        await vm.fetchCategories()
+
+        #expect(vm.categories.count == 2)
+    }
+
+    @Test func fetchCategoriesSetsIsLoadingToFalseAfterSuccess() async {
+        let mockCat = MockCategoryService()
+        let vm = makeViewModel(categoryService: mockCat)
+
+        await vm.fetchCategories()
+
+        #expect(vm.isLoadingCategories == false)
+    }
+
+    @Test func fetchCategoriesSetsErrorOnFailure() async {
+        let mockCat = MockCategoryService()
+        mockCat.shouldThrow = true
+        let vm = makeViewModel(categoryService: mockCat)
+
+        await vm.fetchCategories()
+
+        #expect(vm.categories.isEmpty)
+        #expect(vm.showError == true)
+        #expect(vm.errorMessage != nil)
+    }
+
+    @Test func fetchCategoriesPassesCurrentUserId() async {
+        let mockCat = MockCategoryService()
+        let vm = makeViewModel(categoryService: mockCat)
+
+        await vm.fetchCategories()
+
+        #expect(mockCat.lastFetchCategoriesUserId == Self.testCurrentUserId)
     }
 }
