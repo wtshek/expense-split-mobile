@@ -32,7 +32,8 @@ struct MainTabView: View {
         case "stats":
             StatsView()
         case "groups":
-            GroupsView()
+            GroupsView(authViewModel: authViewModel)
+                .id(authViewModel.currentUser?.idString)
         case "settings":
             SettingsView(authViewModel: authViewModel)
         default:

@@ -23,3 +23,7 @@ struct AuthRootView: View {
         }
     }
 }
+
+#Preview {
+    AuthRootView(viewModel: AuthViewModel(authService: MockAuthService()))
+}

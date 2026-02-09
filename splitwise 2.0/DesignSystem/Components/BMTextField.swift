@@ -37,3 +37,12 @@ struct BMTextField: View {
             .focused($isFocused)
     }
 }
+
+#Preview {
+    @Previewable @State var text = ""
+    VStack(spacing: 16) {
+        BMTextField("Enter your name", text: $text)
+        BMTextField("Email address", text: .constant("john@example.com"))
+    }
+    .padding()
+}

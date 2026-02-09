@@ -89,3 +89,12 @@ struct BMSecureTextField: View {
         }
     }
 }
+
+#Preview {
+    @Previewable @State var password = ""
+    VStack(spacing: 16) {
+        BMSecureTextField("Password", text: $password)
+        BMSecureTextField("Password", text: .constant("secret"), errorMessage: "Password must be at least 8 characters")
+    }
+    .padding()
+}

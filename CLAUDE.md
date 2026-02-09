@@ -43,3 +43,4 @@ Tests validate token values and component configurations directly (property asse
 - All design tokens are enums with static properties (not classes or structs)
 - Component styles use nested enums mapping to configuration structs
 - Do not use section separator comments like `// ====== SECTION ======`
+- All SwiftUI views must include a `#Preview` block with mock data

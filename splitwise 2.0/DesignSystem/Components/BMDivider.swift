@@ -26,3 +26,8 @@ struct BMDivider: View {
         }
     }
 }
+
+#Preview {
+    BMDivider(text: "or continue with")
+        .padding()
+}

@@ -69,3 +69,25 @@ struct BMCard<Content: View>: View {
             )
     }
 }
+
+#Preview {
+    VStack(spacing: 16) {
+        BMCard(style: .balance) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Total Balance")
+                    .font(.caption)
+                Text("$1,250.00")
+                    .font(.title2.bold())
+            }
+        }
+        BMCard(style: .transaction) {
+            HStack {
+                Text("Coffee with friends")
+                Spacer()
+                Text("$4.50")
+                    .fontWeight(.semibold)
+            }
+        }
+    }
+    .padding()
+}

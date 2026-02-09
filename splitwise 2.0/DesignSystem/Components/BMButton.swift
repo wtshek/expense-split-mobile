@@ -83,3 +83,12 @@ struct BMButton: View {
         )
     }
 }
+
+#Preview {
+    VStack(spacing: 16) {
+        BMButton("Primary", style: .primary) {}
+        BMButton("Secondary", style: .secondary) {}
+        BMButton("Outline", style: .outline) {}
+    }
+    .padding()
+}

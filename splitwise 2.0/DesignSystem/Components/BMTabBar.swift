@@ -101,3 +101,11 @@ struct BMTabBar: View {
         }
     }
 }
+
+#Preview {
+    @Previewable @State var selected = "home"
+    VStack {
+        Spacer()
+        BMTabBar(selectedItem: $selected, onAddExpenseTap: {})
+    }
+}

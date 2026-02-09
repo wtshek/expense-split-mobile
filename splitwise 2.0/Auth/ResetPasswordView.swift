@@ -51,3 +51,7 @@ struct ResetPasswordView: View {
         }
     }
 }
+
+#Preview {
+    ResetPasswordView(viewModel: AuthViewModel(authService: MockAuthService()))
+}

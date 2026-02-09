@@ -43,3 +43,11 @@ struct BMSelectField: View {
         .buttonStyle(.plain)
     }
 }
+
+#Preview {
+    VStack(spacing: 16) {
+        BMSelectField(label: "Category", value: "Food & Drinks") {}
+        BMSelectField(label: "Group", value: "Apartment") {}
+    }
+    .padding()
+}
