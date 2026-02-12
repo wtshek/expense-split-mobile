@@ -19,6 +19,10 @@ struct AuthRootView: View {
             }
         }
         .task {
+            if CommandLine.arguments.contains("--ui-testing") {
+                await viewModel.signOut()
+                return
+            }
             await viewModel.checkSession()
         }
     }

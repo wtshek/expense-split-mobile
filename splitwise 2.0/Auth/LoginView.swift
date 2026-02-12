@@ -27,6 +27,7 @@ struct LoginView: View {
                     .keyboardType(.emailAddress)
                     .textContentType(.emailAddress)
                     .autocapitalization(.none)
+                    .accessibilityIdentifier("login_email_field")
 
                 BMSecureTextField("Password", text: $viewModel.password)
 
@@ -40,6 +41,7 @@ struct LoginView: View {
                             .tracking(TypographyTokens.bodyMedium.tracking)
                             .foregroundColor(ColorTokens.primaryMain)
                     }
+                    .accessibilityIdentifier("login_forgot_password_button")
                 }
 
                 Spacer()
@@ -52,6 +54,7 @@ struct LoginView: View {
                 }
                 .disabled(!viewModel.isLoginFormValid || viewModel.isLoading)
                 .opacity(!viewModel.isLoginFormValid || viewModel.isLoading ? 0.6 : 1)
+                .accessibilityIdentifier("login_continue_button")
 
                 Spacer()
                     .frame(height: SpacingTokens.md)

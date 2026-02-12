@@ -85,6 +85,16 @@
             value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFkdnFwc3NybGJ6eXRrdmNhaHRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2ODUxMzcsImV4cCI6MjA4NTI2MTEzN30.iPwZOSWnS-QpSrhKeEAi4ubkJlRjqOTBMWJ7Tcj6L9g"
             isEnabled = "YES">
          </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "E2E_TEST_EMAIL"
+            value = "e2eUser@gmail.com"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "E2E_TEST_PASSWORD"
+            value = "12345678"
+            isEnabled = "YES">
+         </EnvironmentVariable>
       </EnvironmentVariables>
    </LaunchAction>
    <ProfileAction

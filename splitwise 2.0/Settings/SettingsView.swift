@@ -29,14 +29,14 @@ struct SettingsView: View {
                     .background(ColorTokens.gray200)
                     .padding(.leading, SpacingTokens.lg)
 
-                Spacer()
-
                 BMButton("Log Out", style: .primary) {
                     Task {
                         await authViewModel.signOut()
                     }
                 }
                 .padding(.horizontal, SpacingTokens.lg)
+
+                Spacer()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(ColorTokens.backgroundPrimary)

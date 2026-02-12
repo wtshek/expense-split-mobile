@@ -14,6 +14,7 @@ struct MainTabView: View {
                 onAddExpenseTap: { viewModel.onAddExpenseTap() }
             )
         }
+        .accessibilityIdentifier("main_tab_view")
         .ignoresSafeArea(.keyboard)
         .sheet(isPresented: $viewModel.showAddExpense, onDismiss: {
             viewModel.onAddExpenseDismissed()
