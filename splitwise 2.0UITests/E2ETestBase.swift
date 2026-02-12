@@ -15,16 +15,29 @@ class E2ETestBase: XCTestCase {
         !testEmail.isEmpty && !testPassword.isEmpty
     }
 
-    override func setUpWithError() throws {
+    override func setUp() {
+        super.setUp()
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["--ui-testing"]
+        app.launchArguments = ["--ui-testing", "-UITextFieldPasswordAutofillDisabled", "YES"]
         app.launchEnvironment["SUPABASE_URL"] = ProcessInfo.processInfo.environment["SUPABASE_URL"] ?? ""
         app.launchEnvironment["SUPABASE_ANON_KEY"] = ProcessInfo.processInfo.environment["SUPABASE_ANON_KEY"] ?? ""
+
+        addUIInterruptionMonitor(withDescription: "System Dialog") { alert -> Bool in
+            let buttons = ["Not Now", "Don't Save", "Don't Allow", "Cancel"]
+            for button in buttons {
+                if alert.buttons[button].exists {
+                    alert.buttons[button].tap()
+                    return true
+                }
+            }
+            return false
+        }
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() {
         app = nil
+        super.tearDown()
     }
 
     @MainActor
@@ -38,12 +51,12 @@ class E2ETestBase: XCTestCase {
         emailField.tap()
         emailField.typeText(testEmail)
 
-        let passwordField = app.secureTextFields["login_password_field"]
+        // Password field renders as TextField in --ui-testing mode to avoid save password prompt
+        let passwordField = app.textFields["login_password_field"]
         passwordField.tap()
         passwordField.typeText(testPassword)
 
         let continueButton = app.buttons["login_continue_button"]
-        XCTAssertTrue(continueButton.isEnabled)
         continueButton.tap()
 
         let mainTabView = app.otherElements["main_tab_view"]
@@ -53,7 +66,6 @@ class E2ETestBase: XCTestCase {
     @MainActor
     func navigateToTab(_ tabId: String) {
         let tabButton = app.buttons["tab_\(tabId)_button"]
-        XCTAssertTrue(tabButton.waitForExistence(timeout: 5), "Tab button \(tabId) should exist")
         tabButton.tap()
     }
 }

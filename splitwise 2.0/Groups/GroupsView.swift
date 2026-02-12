@@ -29,6 +29,7 @@ struct GroupsView: View {
                     groupsList
                 }
             }
+            .accessibilityIdentifier("groups_view")
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(ColorTokens.backgroundPrimary)
             .navigationTitle("Groups")

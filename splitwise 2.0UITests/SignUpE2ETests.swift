@@ -19,8 +19,8 @@ final class SignUpE2ETests: E2ETestBase {
         navigateToSignUp()
 
         let emailField = app.textFields["signup_email_field"]
-        let passwordField = app.secureTextFields["signup_password_field"]
-        let confirmPasswordField = app.secureTextFields["signup_confirm_password_field"]
+        let passwordField = app.textFields["signup_password_field"]
+        let confirmPasswordField = app.textFields["signup_confirm_password_field"]
         let continueButton = app.buttons["signup_continue_button"]
 
         XCTAssertTrue(emailField.exists, "Email field should be visible")
@@ -45,14 +45,14 @@ final class SignUpE2ETests: E2ETestBase {
         emailField.tap()
         emailField.typeText("test@example.com")
 
-        let passwordField = app.secureTextFields["signup_password_field"]
+        let passwordField = app.textFields["signup_password_field"]
         passwordField.tap()
         passwordField.typeText("password123")
 
         // Dismiss password autofill suggestion
         app.staticTexts["Create account"].tap()
 
-        let confirmPasswordField = app.secureTextFields["signup_confirm_password_field"]
+        let confirmPasswordField = app.textFields["signup_confirm_password_field"]
         confirmPasswordField.tap()
         confirmPasswordField.typeText("different456")
 

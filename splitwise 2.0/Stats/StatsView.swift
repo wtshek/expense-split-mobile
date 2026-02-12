@@ -18,6 +18,7 @@ struct StatsView: View {
             }
             .frame(maxWidth: .infinity)
             .background(ColorTokens.backgroundPrimary)
+            .accessibilityIdentifier("stats_view")
             .navigationTitle("Stats")
             .navigationBarTitleDisplayMode(.inline)
         }

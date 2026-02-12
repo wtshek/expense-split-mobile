@@ -8,13 +8,13 @@ struct MainTabView: View {
         ZStack(alignment: .bottom) {
             tabContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityIdentifier("main_tab_view")
 
             BMTabBar(
                 selectedItem: $viewModel.selectedTab,
                 onAddExpenseTap: { viewModel.onAddExpenseTap() }
             )
         }
-        .accessibilityIdentifier("main_tab_view")
         .ignoresSafeArea(.keyboard)
         .sheet(isPresented: $viewModel.showAddExpense, onDismiss: {
             viewModel.onAddExpenseDismissed()

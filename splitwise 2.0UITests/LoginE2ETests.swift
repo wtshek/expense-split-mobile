@@ -7,7 +7,7 @@ final class LoginE2ETests: E2ETestBase {
         app.launch()
 
         let emailField = app.textFields["login_email_field"]
-        let passwordField = app.secureTextFields["login_password_field"]
+        let passwordField = app.textFields["login_password_field"]
         let continueButton = app.buttons["login_continue_button"]
 
         XCTAssertTrue(emailField.waitForExistence(timeout: 5), "Email field should be visible")
@@ -33,7 +33,7 @@ final class LoginE2ETests: E2ETestBase {
         emailField.tap()
         emailField.typeText("notanemail")
 
-        let passwordField = app.secureTextFields["login_password_field"]
+        let passwordField = app.textFields["login_password_field"]
         passwordField.tap()
         passwordField.typeText("password123")
 
@@ -50,7 +50,7 @@ final class LoginE2ETests: E2ETestBase {
         emailField.tap()
         emailField.typeText("test@example.com")
 
-        let passwordField = app.secureTextFields["login_password_field"]
+        let passwordField = app.textFields["login_password_field"]
         passwordField.tap()
         passwordField.typeText("short")
 
@@ -67,7 +67,7 @@ final class LoginE2ETests: E2ETestBase {
         emailField.tap()
         emailField.typeText("test@example.com")
 
-        let passwordField = app.secureTextFields["login_password_field"]
+        let passwordField = app.textFields["login_password_field"]
         passwordField.tap()
         passwordField.typeText("password123")
 
@@ -89,7 +89,7 @@ final class LoginE2ETests: E2ETestBase {
         emailField.tap()
         emailField.typeText(testEmail)
 
-        let passwordField = app.secureTextFields["login_password_field"]
+        let passwordField = app.textFields["login_password_field"]
         passwordField.tap()
         passwordField.typeText(testPassword)
 
@@ -110,7 +110,7 @@ final class LoginE2ETests: E2ETestBase {
         emailField.tap()
         emailField.typeText("wrong@example.com")
 
-        let passwordField = app.secureTextFields["login_password_field"]
+        let passwordField = app.textFields["login_password_field"]
         passwordField.tap()
         passwordField.typeText("wrongpassword123")
 

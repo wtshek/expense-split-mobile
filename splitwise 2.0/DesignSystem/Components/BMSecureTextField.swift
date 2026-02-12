@@ -18,6 +18,10 @@ struct BMSecureTextField: View {
     @State private var isSecure: Bool = true
     @FocusState private var isFocused: Bool
 
+    private var isUITesting: Bool {
+        CommandLine.arguments.contains("--ui-testing")
+    }
+
     init(
         _ placeholder: String,
         text: Binding<String>,
@@ -46,7 +50,12 @@ struct BMSecureTextField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: BMSecureTextFieldConfig.errorSpacing) {
             Group {
-                if isSecure {
+                if isUITesting {
+                    TextField(placeholder, text: $text)
+                        .accessibilityIdentifier(accessibilityId ?? placeholder)
+                        .textContentType(.oneTimeCode)
+                        .autocorrectionDisabled()
+                } else if isSecure {
                     SecureField(placeholder, text: $text)
                         .accessibilityIdentifier(accessibilityId ?? placeholder)
                 } else {

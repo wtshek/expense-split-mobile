@@ -38,6 +38,7 @@ struct SettingsView: View {
 
                 Spacer()
             }
+            .accessibilityIdentifier("settings_view")
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(ColorTokens.backgroundPrimary)
             .navigationTitle("Settings")

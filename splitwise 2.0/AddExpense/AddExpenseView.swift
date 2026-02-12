@@ -227,6 +227,7 @@ struct AddExpenseView: View {
             .clipShape(RoundedRectangle(cornerRadius: BorderRadiusTokens.xl))
         }
         .disabled(!viewModel.isValid || viewModel.isSaving)
+        .accessibilityIdentifier("addexpense_save_button")
         .padding(.horizontal, SpacingTokens.lg)
         .padding(.vertical, SpacingTokens.md)
         .background(ColorTokens.backgroundPrimary)
