@@ -22,9 +22,9 @@ struct ResetPasswordView: View {
                 Spacer()
                     .frame(height: SpacingTokens.md)
 
-                BMSecureTextField("New password", text: $viewModel.newPassword)
+                BMSecureTextField("New password", text: $viewModel.newPassword, accessibilityId: "resetpassword_new_password_field")
 
-                BMSecureTextField("Confirm new password", text: $viewModel.confirmNewPassword)
+                BMSecureTextField("Confirm new password", text: $viewModel.confirmNewPassword, accessibilityId: "resetpassword_confirm_password_field")
 
                 Spacer()
                     .frame(height: SpacingTokens.sm)
@@ -36,6 +36,7 @@ struct ResetPasswordView: View {
                 }
                 .disabled(!viewModel.isResetPasswordFormValid || viewModel.isLoading)
                 .opacity(!viewModel.isResetPasswordFormValid || viewModel.isLoading ? 0.6 : 1)
+                .accessibilityIdentifier("resetpassword_update_button")
 
                 Spacer()
             }

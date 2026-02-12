@@ -73,6 +73,18 @@ Uses **XCTest UI testing** framework (`XCUIApplication`, `XCUIElement`).
 
 **Skippable tests**: Use `XCTSkipIf` for tests requiring real credentials (e.g., `E2E_TEST_EMAIL`, `E2E_TEST_PASSWORD` env vars).
 
+**Base class**: All E2E tests inherit from `E2ETestBase` which provides shared setup, `launchAndLogin()`, and `navigateToTab()` helpers.
+
+**Simulator**: Use device ID `10442DE3-146C-4ACF-AD72-AF53BC243753` (iPhone 17 Pro). Always use `-parallel-testing-enabled NO` for single-simulator runs.
+
+### E2E Rules
+
+- **HStack + `.onTapGesture` is invisible to XCTest** — Must use actual `Button` views for elements to be findable/tappable in UI tests
+- **`.accessibilityIdentifier()` at call site goes on the wrapper view** — For custom components like `BMSecureTextField`, the identifier lands on the outer VStack, not the inner SecureField/TextField. Pass identifier as a component parameter (e.g., `accessibilityId`) and apply it directly on the input field inside
+- **iOS password autofill hijacks SecureField input in UI tests** — Auto-suggests strong passwords, replacing typed text. Breaks password-matching tests. Avoid writing E2E tests that type into multiple SecureFields and compare values
+- **xcodebuild parallel testing spawns multiple simulator clones** — Use `-parallel-testing-enabled NO`
+- **Simulator names can be ambiguous** — Use specific device IDs when duplicate simulator names exist
+
 ## Conventions
 
 - TDD: write/update tests before implementation code

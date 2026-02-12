@@ -27,12 +27,14 @@ struct ForgotPasswordView: View {
                     .keyboardType(.emailAddress)
                     .textContentType(.emailAddress)
                     .autocapitalization(.none)
+                    .accessibilityIdentifier("forgotpassword_email_field")
 
                 if viewModel.resetEmailSent {
                     Text("If you registered with this email, please check the email for the reset link")
                         .font(TypographyTokens.bodyMedium.font)
                         .tracking(TypographyTokens.caption.tracking)
                         .foregroundColor(ColorTokens.success)
+                        .accessibilityIdentifier("forgotpassword_success_text")
                 } else {
                     BMButton("Send reset link", style: .primary) {
                         Task {
@@ -41,22 +43,25 @@ struct ForgotPasswordView: View {
                     }
                     .disabled(!viewModel.isValidEmail || viewModel.isLoading)
                     .opacity(!viewModel.isValidEmail || viewModel.isLoading ? 0.6 : 1)
+                    .accessibilityIdentifier("forgotpassword_send_button")
                 }
 
                 Spacer()
 
-                HStack {
-                    Spacer()
-                    Text("Back to sign in")
-                        .font(TypographyTokens.bodyMedium.font)
-                        .tracking(TypographyTokens.bodyMedium.tracking)
-                        .foregroundColor(ColorTokens.primaryMain)
-                    Spacer()
-                }
-                .onTapGesture {
+                Button {
                     showForgotPassword = false
                     viewModel.resetEmailSent = false
+                } label: {
+                    HStack {
+                        Spacer()
+                        Text("Back to sign in")
+                            .font(TypographyTokens.bodyMedium.font)
+                            .tracking(TypographyTokens.bodyMedium.tracking)
+                            .foregroundColor(ColorTokens.primaryMain)
+                        Spacer()
+                    }
                 }
+                .accessibilityIdentifier("forgotpassword_back_link")
             }
             .padding(.horizontal, SpacingTokens.xxl)
         }

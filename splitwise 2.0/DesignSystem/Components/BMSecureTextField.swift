@@ -14,6 +14,7 @@ struct BMSecureTextField: View {
     @Binding var text: String
     let errorMessage: String?
     let onFocusChange: ((Bool) -> Void)?
+    let accessibilityId: String?
     @State private var isSecure: Bool = true
     @FocusState private var isFocused: Bool
 
@@ -21,12 +22,14 @@ struct BMSecureTextField: View {
         _ placeholder: String,
         text: Binding<String>,
         errorMessage: String? = nil,
-        onFocusChange: ((Bool) -> Void)? = nil
+        onFocusChange: ((Bool) -> Void)? = nil,
+        accessibilityId: String? = nil
     ) {
         self.placeholder = placeholder
         self._text = text
         self.errorMessage = errorMessage
         self.onFocusChange = onFocusChange
+        self.accessibilityId = accessibilityId
     }
 
     private var hasError: Bool {
@@ -45,8 +48,10 @@ struct BMSecureTextField: View {
             Group {
                 if isSecure {
                     SecureField(placeholder, text: $text)
+                        .accessibilityIdentifier(accessibilityId ?? placeholder)
                 } else {
                     TextField(placeholder, text: $text)
+                        .accessibilityIdentifier(accessibilityId ?? placeholder)
                 }
             }
             .font(TypographyTokens.bodyLarge.font)

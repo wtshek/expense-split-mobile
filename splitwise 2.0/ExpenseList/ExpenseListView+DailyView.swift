@@ -12,6 +12,7 @@ extension ExpenseListView {
             .padding(.horizontal, SpacingTokens.xl)
             .padding(.vertical, SpacingTokens.md)
         }
+        .accessibilityIdentifier("expenses_daily_view")
     }
 
     private func daySection(date: Date, expenses: [Expense]) -> some View {

@@ -78,6 +78,7 @@ struct BMTabBar: View {
             )
             .frame(maxWidth: .infinity)
         }
+        .accessibilityIdentifier("tab_\(item.id)_button")
     }
 
     private func highlightedTab(item: BMTabBarItem) -> some View {
@@ -99,6 +100,7 @@ struct BMTabBar: View {
             }
             .frame(maxWidth: .infinity)
         }
+        .accessibilityIdentifier("tab_\(item.id)_button")
     }
 }
 

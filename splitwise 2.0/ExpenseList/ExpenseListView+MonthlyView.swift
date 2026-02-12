@@ -12,6 +12,7 @@ extension ExpenseListView {
             .padding(.horizontal, SpacingTokens.xl)
             .padding(.vertical, SpacingTokens.md)
         }
+        .accessibilityIdentifier("expenses_monthly_view")
     }
 
     private func monthRow(month: Date, total: Double, count: Int) -> some View {

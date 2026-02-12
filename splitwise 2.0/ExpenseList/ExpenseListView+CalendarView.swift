@@ -13,6 +13,7 @@ extension ExpenseListView {
             .padding(.horizontal, SpacingTokens.xl)
             .padding(.vertical, SpacingTokens.md)
         }
+        .accessibilityIdentifier("expenses_calendar_view")
     }
 
     private var calendarGrid: some View {

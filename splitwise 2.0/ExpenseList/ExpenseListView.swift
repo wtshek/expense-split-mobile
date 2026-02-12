@@ -52,12 +52,14 @@ struct ExpenseListView: View {
                     .foregroundColor(ColorTokens.textPrimary)
                     .bmTypography(TypographyTokens.headlineMedium)
             }
+            .accessibilityIdentifier("expenses_prev_month_button")
 
             Spacer()
 
             Text(viewModel.monthDisplayString)
                 .bmTypography(TypographyTokens.headlineLarge)
                 .foregroundColor(ColorTokens.textPrimary)
+                .accessibilityIdentifier("expenses_month_label")
 
             Spacer()
 
@@ -68,6 +70,7 @@ struct ExpenseListView: View {
                     .foregroundColor(ColorTokens.textPrimary)
                     .bmTypography(TypographyTokens.headlineMedium)
             }
+            .accessibilityIdentifier("expenses_next_month_button")
         }
         .padding(.horizontal, SpacingTokens.xl)
         .padding(.vertical, SpacingTokens.md)
@@ -97,6 +100,7 @@ struct ExpenseListView: View {
                         )
                         .cornerRadius(BorderRadiusTokens.sm)
                 }
+                .accessibilityIdentifier("expenses_\(tab.rawValue.lowercased())_tab")
             }
         }
         .padding(SpacingTokens.xs)
@@ -118,6 +122,7 @@ struct ExpenseListView: View {
                     .bmTypography(TypographyTokens.headlineMedium)
                     .foregroundColor(ColorTokens.textPrimary)
             }
+            .accessibilityIdentifier("expenses_total_label")
         }
         .padding(.horizontal, SpacingTokens.xl)
     }

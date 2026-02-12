@@ -28,6 +28,7 @@ struct SignUpView: View {
                     .keyboardType(.emailAddress)
                     .textContentType(.emailAddress)
                     .autocapitalization(.none)
+                    .accessibilityIdentifier("signup_email_field")
 
                 BMSecureTextField(
                     "Password",
@@ -37,10 +38,11 @@ struct SignUpView: View {
                         if !focused {
                             passwordFieldTouched = true
                         }
-                    }
+                    },
+                    accessibilityId: "signup_password_field"
                 )
 
-                BMSecureTextField("Confirm password", text: $viewModel.confirmPassword)
+                BMSecureTextField("Confirm password", text: $viewModel.confirmPassword, accessibilityId: "signup_confirm_password_field")
 
                 Spacer()
                     .frame(height: SpacingTokens.sm)
@@ -52,6 +54,7 @@ struct SignUpView: View {
                 }
                 .disabled(!viewModel.isSignUpFormValid || viewModel.isLoading)
                 .opacity(!viewModel.isSignUpFormValid || viewModel.isLoading ? 0.6 : 1)
+                .accessibilityIdentifier("signup_continue_button")
 
                 Spacer()
                     .frame(height: SpacingTokens.md)
@@ -107,21 +110,23 @@ struct SignUpView: View {
 
                 Spacer()
 
-                HStack(spacing: 0) {
-                    Spacer()
-                    Text("Already have an account? ")
-                        .font(TypographyTokens.bodyMedium.font)
-                        .tracking(TypographyTokens.bodyMedium.tracking)
-                        .foregroundColor(ColorTokens.textSecondary)
-                    Text("Sign in")
-                        .font(TypographyTokens.bodyMedium.font)
-                        .tracking(TypographyTokens.bodyMedium.tracking)
-                        .foregroundColor(ColorTokens.primaryMain)
-                    Spacer()
-                }
-                .onTapGesture {
+                Button {
                     showSignUp = false
+                } label: {
+                    HStack(spacing: 0) {
+                        Spacer()
+                        Text("Already have an account? ")
+                            .font(TypographyTokens.bodyMedium.font)
+                            .tracking(TypographyTokens.bodyMedium.tracking)
+                            .foregroundColor(ColorTokens.textSecondary)
+                        Text("Sign in")
+                            .font(TypographyTokens.bodyMedium.font)
+                            .tracking(TypographyTokens.bodyMedium.tracking)
+                            .foregroundColor(ColorTokens.primaryMain)
+                        Spacer()
+                    }
                 }
+                .accessibilityIdentifier("signup_signin_link")
             }
             .padding(.horizontal, SpacingTokens.xxl)
         }

@@ -1,26 +1,13 @@
 import XCTest
 
-final class LoginE2ETests: XCTestCase {
-    var app: XCUIApplication!
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-        app.launchArguments = ["--ui-testing"]
-        app.launchEnvironment["SUPABASE_URL"] = ProcessInfo.processInfo.environment["SUPABASE_URL"] ?? ""
-        app.launchEnvironment["SUPABASE_ANON_KEY"] = ProcessInfo.processInfo.environment["SUPABASE_ANON_KEY"] ?? ""
-    }
-
-    override func tearDownWithError() throws {
-        app = nil
-    }
+final class LoginE2ETests: E2ETestBase {
 
     @MainActor
     func testLoginScreenIsDisplayedOnLaunch() throws {
         app.launch()
 
         let emailField = app.textFields["login_email_field"]
-        let passwordField = app.secureTextFields["Password"]
+        let passwordField = app.secureTextFields["login_password_field"]
         let continueButton = app.buttons["login_continue_button"]
 
         XCTAssertTrue(emailField.waitForExistence(timeout: 5), "Email field should be visible")
@@ -46,7 +33,7 @@ final class LoginE2ETests: XCTestCase {
         emailField.tap()
         emailField.typeText("notanemail")
 
-        let passwordField = app.secureTextFields["Password"]
+        let passwordField = app.secureTextFields["login_password_field"]
         passwordField.tap()
         passwordField.typeText("password123")
 
@@ -63,7 +50,7 @@ final class LoginE2ETests: XCTestCase {
         emailField.tap()
         emailField.typeText("test@example.com")
 
-        let passwordField = app.secureTextFields["Password"]
+        let passwordField = app.secureTextFields["login_password_field"]
         passwordField.tap()
         passwordField.typeText("short")
 
@@ -80,7 +67,7 @@ final class LoginE2ETests: XCTestCase {
         emailField.tap()
         emailField.typeText("test@example.com")
 
-        let passwordField = app.secureTextFields["Password"]
+        let passwordField = app.secureTextFields["login_password_field"]
         passwordField.tap()
         passwordField.typeText("password123")
 
@@ -90,10 +77,8 @@ final class LoginE2ETests: XCTestCase {
 
     @MainActor
     func testSuccessfulLoginNavigatesToMainTab() throws {
-        let email = ProcessInfo.processInfo.environment["E2E_TEST_EMAIL"] ?? ""
-        let password = ProcessInfo.processInfo.environment["E2E_TEST_PASSWORD"] ?? ""
         try XCTSkipIf(
-            email.isEmpty || password.isEmpty,
+            !hasCredentials,
             "Set E2E_TEST_EMAIL and E2E_TEST_PASSWORD environment variables in the scheme to run this test"
         )
 
@@ -102,11 +87,11 @@ final class LoginE2ETests: XCTestCase {
         let emailField = app.textFields["login_email_field"]
         XCTAssertTrue(emailField.waitForExistence(timeout: 5))
         emailField.tap()
-        emailField.typeText(email)
+        emailField.typeText(testEmail)
 
-        let passwordField = app.secureTextFields["Password"]
+        let passwordField = app.secureTextFields["login_password_field"]
         passwordField.tap()
-        passwordField.typeText(password)
+        passwordField.typeText(testPassword)
 
         let continueButton = app.buttons["login_continue_button"]
         XCTAssertTrue(continueButton.isEnabled)
@@ -125,7 +110,7 @@ final class LoginE2ETests: XCTestCase {
         emailField.tap()
         emailField.typeText("wrong@example.com")
 
-        let passwordField = app.secureTextFields["Password"]
+        let passwordField = app.secureTextFields["login_password_field"]
         passwordField.tap()
         passwordField.typeText("wrongpassword123")
 
@@ -153,9 +138,9 @@ final class LoginE2ETests: XCTestCase {
     func testCreateAccountNavigation() throws {
         app.launch()
 
-        let createAccountText = app.staticTexts["Create an account"]
-        XCTAssertTrue(createAccountText.waitForExistence(timeout: 5))
-        createAccountText.tap()
+        let createAccountLink = app.buttons["login_create_account_link"]
+        XCTAssertTrue(createAccountLink.waitForExistence(timeout: 5))
+        createAccountLink.tap()
 
         let signUpTitle = app.staticTexts["Create account"]
         XCTAssertTrue(signUpTitle.waitForExistence(timeout: 5), "Should navigate to sign up screen")

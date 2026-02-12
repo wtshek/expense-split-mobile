@@ -29,7 +29,7 @@ struct LoginView: View {
                     .autocapitalization(.none)
                     .accessibilityIdentifier("login_email_field")
 
-                BMSecureTextField("Password", text: $viewModel.password)
+                BMSecureTextField("Password", text: $viewModel.password, accessibilityId: "login_password_field")
 
                 HStack {
                     Spacer()
@@ -103,21 +103,23 @@ struct LoginView: View {
 
                 Spacer()
 
-                HStack(spacing: 0) {
-                    Spacer()
-                    Text("Don't have an account? ")
-                        .font(TypographyTokens.bodyMedium.font)
-                        .tracking(TypographyTokens.bodyMedium.tracking)
-                        .foregroundColor(ColorTokens.textSecondary)
-                    Text("Create an account")
-                        .font(TypographyTokens.bodyMedium.font)
-                        .tracking(TypographyTokens.bodyMedium.tracking)
-                        .foregroundColor(ColorTokens.primaryMain)
-                    Spacer()
-                }
-                .onTapGesture {
+                Button {
                     showSignUp = true
+                } label: {
+                    HStack(spacing: 0) {
+                        Spacer()
+                        Text("Don't have an account? ")
+                            .font(TypographyTokens.bodyMedium.font)
+                            .tracking(TypographyTokens.bodyMedium.tracking)
+                            .foregroundColor(ColorTokens.textSecondary)
+                        Text("Create an account")
+                            .font(TypographyTokens.bodyMedium.font)
+                            .tracking(TypographyTokens.bodyMedium.tracking)
+                            .foregroundColor(ColorTokens.primaryMain)
+                        Spacer()
+                    }
                 }
+                .accessibilityIdentifier("login_create_account_link")
             }
             .padding(.horizontal, SpacingTokens.xxl)
         }
