@@ -33,9 +33,45 @@ xcodebuild -project "splitwise 2.0.xcodeproj" -scheme "splitwise 2.0" -destinati
 
 **Extensions**: `View+Shadow`, `View+Typography`, `Color+Hex` provide modifiers and utilities that bridge tokens to SwiftUI views.
 
-### Testing (`splitwise 2.0Tests/DesignSystem/`)
+## Unit Testing (`splitwise 2.0Tests/`)
 
-Tests validate token values and component configurations directly (property assertions, not snapshot tests). Color tests use `NSColor` with RGB component tolerance of 0.01.
+Uses **Swift Testing** framework (`import Testing`, `@Test`, `#expect()`).
+
+**Structure**: Tests are plain structs (not classes). Use `@testable import splitwise_2_0`.
+
+**Test categories**:
+- **Token tests** (`DesignSystem/`): Validate exact values via property assertions. Color tests use `UIColor` with RGB tolerance of 0.01.
+- **Component tests** (`DesignSystem/`): Validate configuration structs and style enums, not UI rendering (e.g., `BMButtonStyle.primary.config`).
+- **ViewModel tests** (`Auth/`, `AddExpense/`, `Groups/`, etc.): Mark struct with `@MainActor`. Use a `makeViewModel()` factory that injects mock services. Test async methods with `async`/`await`.
+- **Service tests** (`Services/`): Test mock service behavior — call counts, tracked arguments, and `shouldThrow` toggling.
+- **Model tests** (`Models/`): Validate model properties, computed values, and encoding/decoding.
+
+**Mock pattern**: Protocol-based services with mock implementations. Mocks track call counts (`signInWithEmailCallCount`), last arguments (`lastSignInEmail`), and have a `shouldThrow` flag to simulate errors.
+
+**Conventions**:
+- One assertion per test method
+- Descriptive test names: `testSignInSetsErrorOnFailure`, `testDefaultEmailIsEmpty`
+- Use `MARK:` comments to group related tests (Defaults, Validation, Sign in, etc.)
+
+## E2E Testing (`splitwise 2.0UITests/`)
+
+Uses **XCTest UI testing** framework (`XCUIApplication`, `XCUIElement`).
+
+**Structure**: Tests are `XCTestCase` subclasses. All test methods must be `@MainActor` and `throws`.
+
+**Setup pattern**:
+- Set `continueAfterFailure = false` in `setUpWithError()`
+- Launch app with `--ui-testing` argument via `app.launchArguments`
+- Pass env vars (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) via `app.launchEnvironment`
+- Each test launches the app fresh with `app.launch()`
+
+**Element selection**: Use accessibility identifiers with `screen_element_type` naming (e.g., `login_email_field`, `login_continue_button`). Query via `app.textFields["id"]`, `app.buttons["id"]`, `app.secureTextFields["id"]`, `app.staticTexts["text"]`, `app.alerts["title"]`.
+
+**Assertions**: Use `waitForExistence(timeout:)` for the first element to ensure the screen loads, then `.exists` and `.isEnabled` for subsequent checks. Use `XCTAssertTrue` / `XCTAssertFalse`.
+
+**Interactions**: `tap()` and `typeText()` for user input.
+
+**Skippable tests**: Use `XCTSkipIf` for tests requiring real credentials (e.g., `E2E_TEST_EMAIL`, `E2E_TEST_PASSWORD` env vars).
 
 ## Conventions
 
