@@ -7,8 +7,8 @@ struct CategoryTests {
 
     private static let testId = UUID(uuidString: "a1b2c3d4-e5f6-7890-abcd-ef1234567890")!
 
-    private static var sampleCategory: Category {
-        Category(
+    private static var sampleCategory: splitwise_2_0.Category {
+        splitwise_2_0.Category(
             id: testId,
             displayName: "Food & Dining",
             iconName: "fork.knife",
@@ -42,7 +42,7 @@ struct CategoryTests {
 
     @Test func conformsToEquatable() {
         let category1 = Self.sampleCategory
-        let category2 = Category(
+        let category2 = splitwise_2_0.Category(
             id: Self.testId,
             displayName: "Food & Dining",
             iconName: "fork.knife",
@@ -55,14 +55,14 @@ struct CategoryTests {
 
     @Test func conformsToHashable() {
         let category = Self.sampleCategory
-        var set = Set<Category>()
+        var set = Set<splitwise_2_0.Category>()
         set.insert(category)
         #expect(set.contains(category))
     }
 
     @Test func notEqualWithDifferentId() {
         let category1 = Self.sampleCategory
-        let category2 = Category(
+        let category2 = splitwise_2_0.Category(
             id: UUID(),
             displayName: "Food & Dining",
             iconName: "fork.knife",

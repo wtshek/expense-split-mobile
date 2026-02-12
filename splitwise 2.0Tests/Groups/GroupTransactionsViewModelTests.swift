@@ -36,13 +36,14 @@ struct GroupTransactionsViewModelTests {
     private func makeViewModel(
         groupId: String = testGroupId,
         currentUserId: String = testUserId,
-        members: [MemberBalance] = makeSampleMembers(),
+        members: [MemberBalance]? = nil,
         groupService: MockGroupService = MockGroupService()
     ) -> GroupTransactionsViewModel {
-        GroupTransactionsViewModel(
+        let resolvedMembers = members ?? Self.makeSampleMembers()
+        return GroupTransactionsViewModel(
             groupId: groupId,
             currentUserId: currentUserId,
-            members: members,
+            members: resolvedMembers,
             groupService: groupService
         )
     }

@@ -12,7 +12,8 @@ struct ExpenseServiceTests {
             p_category: "Food & Dining",
             p_description: "Lunch",
             p_date: "2025-01-15",
-            p_currency: "USD"
+            p_currency: "USD",
+            p_category_id: nil
         )
         try await mock.addPersonalExpense(request)
 
@@ -54,7 +55,8 @@ struct ExpenseServiceTests {
             p_category: "Other",
             p_description: "Test",
             p_date: "2025-01-01",
-            p_currency: "USD"
+            p_currency: "USD",
+            p_category_id: nil
         )
 
         do {
@@ -79,8 +81,8 @@ struct ExpenseServiceTests {
         let request = BatchPersonalExpenseRequest(
             p_user_id: "user-1",
             p_expenses: [
-                BatchPersonalExpenseItem(amount: 10.0, category: "Food & Dining", description: "Coffee", date: "2025-03-15", currency: "USD"),
-                BatchPersonalExpenseItem(amount: 20.0, category: "Transportation", description: "Uber", date: "2025-03-15", currency: "USD")
+                BatchPersonalExpenseItem(amount: 10.0, category: "Food & Dining", description: "Coffee", date: "2025-03-15", currency: "USD", category_id: nil),
+                BatchPersonalExpenseItem(amount: 20.0, category: "Transportation", description: "Uber", date: "2025-03-15", currency: "USD", category_id: nil)
             ]
         )
         try await mock.addPersonalExpensesBatch(request)
@@ -102,8 +104,8 @@ struct ExpenseServiceTests {
             p_currency: "USD",
             p_group_id: "group-1",
             p_expenses: [
-                BatchSplitExpenseItem(amount: 30.0, category: "Food & Dining", description: "Dinner", split_type: "equal", participants: participants),
-                BatchSplitExpenseItem(amount: 15.0, category: "Entertainment", description: "Dessert", split_type: "equal", participants: participants)
+                BatchSplitExpenseItem(amount: 30.0, category: "Food & Dining", description: "Dinner", split_type: "equal", participants: participants, category_id: nil),
+                BatchSplitExpenseItem(amount: 15.0, category: "Entertainment", description: "Dessert", split_type: "equal", participants: participants, category_id: nil)
             ]
         )
         try await mock.addExpensesWithSplitBatch(request)
@@ -120,7 +122,7 @@ struct ExpenseServiceTests {
         let request = BatchPersonalExpenseRequest(
             p_user_id: "user-1",
             p_expenses: [
-                BatchPersonalExpenseItem(amount: 10.0, category: "Other", description: "Test", date: "2025-01-01", currency: "USD")
+                BatchPersonalExpenseItem(amount: 10.0, category: "Other", description: "Test", date: "2025-01-01", currency: "USD", category_id: nil)
             ]
         )
 
@@ -148,7 +150,7 @@ struct ExpenseServiceTests {
     @Test func fetchExpensesReturnsConfiguredExpenses() async throws {
         let mock = MockExpenseService()
         let testExpenses = [
-            Expense(id: UUID(), amount: 25.0, category: .foodAndDining, description: "Lunch", date: Date(), currency: "USD")
+            Expense(id: UUID(), amount: 25.0, category: nil, description: "Lunch", date: Date(), currency: "USD")
         ]
         mock.expensesToReturn = testExpenses
 

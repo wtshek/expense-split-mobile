@@ -22,15 +22,19 @@ struct ExpenseListViewModelTests {
         return Calendar.current.date(from: components)!
     }
 
+    private static func makeCategory(_ name: String) -> splitwise_2_0.Category {
+        splitwise_2_0.Category(id: UUID(), displayName: name, iconName: "circle", colorHex: "000000", sortOrder: 0, isDefault: false)
+    }
+
     private static var testExpenses: [Expense] {
         [
-            Expense(id: UUID(), amount: 25.00, category: .foodAndDining, description: "Lunch", date: feb15, currency: "CAD"),
-            Expense(id: UUID(), amount: 15.00, category: .transportation, description: "Bus", date: feb15, currency: "CAD"),
-            Expense(id: UUID(), amount: 50.00, category: .shopping, description: "Groceries", date: feb10, currency: "CAD"),
-            Expense(id: UUID(), amount: 30.00, category: .entertainment, description: "Movie", date: feb5, currency: "CAD"),
-            Expense(id: UUID(), amount: 100.00, category: .billsAndUtilities, description: "Electric", date: feb1, currency: "CAD"),
-            Expense(id: UUID(), amount: 45.00, category: .health, description: "Pharmacy", date: jan20, currency: "CAD"),
-            Expense(id: UUID(), amount: 200.00, category: .travel, description: "Flight", date: mar5, currency: "CAD"),
+            Expense(id: UUID(), amount: 25.00, category: makeCategory("Food & Dining"), description: "Lunch", date: feb15, currency: "CAD"),
+            Expense(id: UUID(), amount: 15.00, category: makeCategory("Transportation"), description: "Bus", date: feb15, currency: "CAD"),
+            Expense(id: UUID(), amount: 50.00, category: makeCategory("Shopping"), description: "Groceries", date: feb10, currency: "CAD"),
+            Expense(id: UUID(), amount: 30.00, category: makeCategory("Entertainment"), description: "Movie", date: feb5, currency: "CAD"),
+            Expense(id: UUID(), amount: 100.00, category: makeCategory("Bills & Utilities"), description: "Electric", date: feb1, currency: "CAD"),
+            Expense(id: UUID(), amount: 45.00, category: makeCategory("Health"), description: "Pharmacy", date: jan20, currency: "CAD"),
+            Expense(id: UUID(), amount: 200.00, category: makeCategory("Travel"), description: "Flight", date: mar5, currency: "CAD"),
         ]
     }
 
@@ -351,7 +355,7 @@ struct ExpenseListViewModelTests {
         let mock = MockExpenseService()
         mock.shouldThrow = true
         let initialExpenses = [
-            Expense(id: UUID(), amount: 10.0, category: .other, description: "Initial", date: Date(), currency: "USD")
+            Expense(id: UUID(), amount: 10.0, category: nil, description: "Initial", date: Date(), currency: "USD")
         ]
         let vm = makeViewModel(expenseService: mock, expenses: initialExpenses)
 

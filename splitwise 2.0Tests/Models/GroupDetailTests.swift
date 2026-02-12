@@ -31,11 +31,14 @@ struct GroupDetailTests {
                 "id": "880e8400-e29b-41d4-a716-446655440000",
                 "paid_by": "660e8400-e29b-41d4-a716-446655440000",
                 "paid_by_name": "Alice",
+                "paid_by_avatar": null,
                 "amount": 50.00,
                 "description": "Groceries",
                 "date": "2026-02-01",
                 "category": "food",
-                "your_share": 25.00
+                "split_type": "equal",
+                "your_share": 25.00,
+                "is_payer": true
             }
         ],
         "total_balance": 15.50

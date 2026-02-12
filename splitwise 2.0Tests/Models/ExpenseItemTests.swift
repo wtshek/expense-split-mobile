@@ -15,9 +15,9 @@ struct ExpenseItemTests {
         #expect(item.amount == "")
     }
 
-    @Test func defaultCategoryIsOther() {
+    @Test func defaultCategoryIsNil() {
         let item = ExpenseItem()
-        #expect(item.selectedCategory == .other)
+        #expect(item.selectedCategory == nil)
     }
 
     @Test func defaultNoteIsEmpty() {
@@ -47,10 +47,18 @@ struct ExpenseItemTests {
 
     @Test func customValuesArePreserved() {
         let id = UUID()
+        let testCategory = splitwise_2_0.Category(
+            id: UUID(),
+            displayName: "Food & Dining",
+            iconName: "fork.knife",
+            colorHex: "FF6B6B",
+            sortOrder: 0,
+            isDefault: true
+        )
         let item = ExpenseItem(
             id: id,
             amount: "42.50",
-            selectedCategory: .foodAndDining,
+            selectedCategory: testCategory,
             note: "Lunch",
             splitMethod: .percentage,
             percentageSplits: ["user-1": "50"],
@@ -59,7 +67,7 @@ struct ExpenseItemTests {
         )
         #expect(item.id == id)
         #expect(item.amount == "42.50")
-        #expect(item.selectedCategory == .foodAndDining)
+        #expect(item.selectedCategory == testCategory)
         #expect(item.note == "Lunch")
         #expect(item.splitMethod == .percentage)
         #expect(item.percentageSplits["user-1"] == "50")
