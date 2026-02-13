@@ -12,7 +12,7 @@ struct AddExpenseView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $viewModel.navigationPath) {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(spacing: 0) {
@@ -68,6 +68,7 @@ struct AddExpenseView: View {
                         .padding(.vertical, SpacingTokens.lg)
                     }
                     .disabled(viewModel.isDeleting)
+                    .accessibilityIdentifier("addexpense_delete_button")
                     .padding(.horizontal, SpacingTokens.lg)
                 }
 
@@ -84,13 +85,16 @@ struct AddExpenseView: View {
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundColor(ColorTokens.textPrimary)
                     }
+                    .accessibilityIdentifier("addexpense_back_button")
                 }
             }
-            .sheet(isPresented: $viewModel.showCategoryPicker) {
-                categoryPickerSheet
-            }
-            .sheet(isPresented: $viewModel.showGroupPicker) {
-                groupPickerSheet
+            .navigationDestination(for: AddExpenseRoute.self) { route in
+                switch route {
+                case .categoryPicker:
+                    categoryPickerView
+                case .groupPicker:
+                    groupPickerView
+                }
             }
             .alert("Error", isPresented: $viewModel.showError) {
                 Button("OK", role: .cancel) {}
@@ -127,7 +131,7 @@ struct AddExpenseView: View {
 
     private var groupRow: some View {
         Button {
-            viewModel.showGroupPicker = true
+            viewModel.navigationPath.append(AddExpenseRoute.groupPicker)
         } label: {
             HStack(spacing: SpacingTokens.md) {
                 Image(systemName: "person.2.fill")
@@ -153,8 +157,10 @@ struct AddExpenseView: View {
             }
             .padding(.horizontal, SpacingTokens.lg)
             .padding(.vertical, SpacingTokens.md)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("addexpense_group_row")
     }
 
     private var dateRow: some View {
@@ -181,6 +187,7 @@ struct AddExpenseView: View {
         }
         .padding(.horizontal, SpacingTokens.lg)
         .padding(.vertical, SpacingTokens.sm)
+        .accessibilityIdentifier("addexpense_date_row")
     }
 
     private var addMoreButton: some View {
@@ -204,6 +211,7 @@ struct AddExpenseView: View {
             .padding(.vertical, SpacingTokens.md)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("addexpense_add_more_button")
     }
 
     private var saveButton: some View {

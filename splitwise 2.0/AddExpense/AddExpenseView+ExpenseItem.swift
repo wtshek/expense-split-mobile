@@ -42,7 +42,7 @@ extension AddExpenseView {
     func categoryRow(for item: ExpenseItem) -> some View {
         Button {
             viewModel.categoryPickerTargetItemId = item.id
-            viewModel.showCategoryPicker = true
+            viewModel.navigationPath.append(AddExpenseRoute.categoryPicker)
         } label: {
             HStack(spacing: SpacingTokens.md) {
                 ZStack {
@@ -72,8 +72,10 @@ extension AddExpenseView {
             }
             .padding(.horizontal, SpacingTokens.lg)
             .padding(.vertical, SpacingTokens.md)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("addexpense_category_row_\(viewModel.expenseItems.firstIndex(where: { $0.id == item.id }) ?? 0)")
     }
 
     func amountRow(for item: ExpenseItem) -> some View {
@@ -94,6 +96,7 @@ extension AddExpenseView {
                 .foregroundColor(ColorTokens.textPrimary)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
+                .accessibilityIdentifier("addexpense_amount_field_\(viewModel.expenseItems.firstIndex(where: { $0.id == item.id }) ?? 0)")
         }
         .padding(.horizontal, SpacingTokens.lg)
         .padding(.vertical, SpacingTokens.md)
@@ -116,6 +119,7 @@ extension AddExpenseView {
                 .tracking(TypographyTokens.bodyLarge.tracking)
                 .foregroundColor(ColorTokens.textPrimary)
                 .multilineTextAlignment(.trailing)
+                .accessibilityIdentifier("addexpense_note_field_\(viewModel.expenseItems.firstIndex(where: { $0.id == item.id }) ?? 0)")
         }
         .padding(.horizontal, SpacingTokens.lg)
         .padding(.vertical, SpacingTokens.md)
@@ -153,8 +157,10 @@ extension AddExpenseView {
             }
             .padding(.horizontal, SpacingTokens.lg)
             .padding(.vertical, SpacingTokens.md)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("addexpense_split_row_\(viewModel.expenseItems.firstIndex(where: { $0.id == item.id }) ?? 0)")
     }
 
     func itemBinding(for id: UUID, keyPath: WritableKeyPath<ExpenseItem, String>) -> Binding<String> {

@@ -82,6 +82,7 @@ Uses **XCTest UI testing** framework (`XCUIApplication`, `XCUIElement`).
 - **HStack + `.onTapGesture` is invisible to XCTest** — Must use actual `Button` views for elements to be findable/tappable in UI tests
 - **`.accessibilityIdentifier()` at call site goes on the wrapper view** — For custom components like `BMSecureTextField`, the identifier lands on the outer VStack, not the inner SecureField/TextField. Pass identifier as a component parameter (e.g., `accessibilityId`) and apply it directly on the input field inside
 - **iOS password autofill hijacks SecureField input in UI tests** — Auto-suggests strong passwords, replacing typed text. Breaks password-matching tests. Avoid writing E2E tests that type into multiple SecureFields and compare values
+- **`.buttonStyle(.plain)` + `Spacer()` = untappable center in XCTest** — XCTest `.tap()` sends a synthetic tap at the center of the element's accessibility frame. With `.buttonStyle(.plain)`, only visible content (text, images) is part of the hit area — `Spacer()` regions are transparent and taps fall through to the ScrollView. The app works fine when tapped manually (you naturally tap on visible text), but XCTest consistently misses because it targets the center. **Fix:** Add `.contentShape(Rectangle())` on the button's label content so the entire padded area registers as tappable
 - **xcodebuild parallel testing spawns multiple simulator clones** — Use `-parallel-testing-enabled NO`
 - **Simulator names can be ambiguous** — Use specific device IDs when duplicate simulator names exist
 

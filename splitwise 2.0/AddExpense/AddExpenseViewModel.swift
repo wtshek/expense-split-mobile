@@ -1,6 +1,11 @@
 import SwiftUI
 import Combine
 
+enum AddExpenseRoute: Hashable {
+    case categoryPicker
+    case groupPicker
+}
+
 @MainActor
 class AddExpenseViewModel: ObservableObject {
     let currentUserId: String
@@ -8,8 +13,7 @@ class AddExpenseViewModel: ObservableObject {
     @Published var expenseItems: [ExpenseItem] = [ExpenseItem()]
     @Published var date: Date = Date()
     @Published var selectedGroup: GroupResponse? = nil
-    @Published var showCategoryPicker: Bool = false
-    @Published var showGroupPicker: Bool = false
+    @Published var navigationPath = NavigationPath()
     @Published var categoryPickerTargetItemId: UUID? = nil
     @Published var splitPickerTargetItemId: UUID? = nil
     @Published var isSaving: Bool = false

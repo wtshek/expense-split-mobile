@@ -106,10 +106,9 @@ struct AddExpenseViewModelTests {
         #expect(vm.expenseItems[0].splitMethod == .equal)
     }
 
-    @Test func defaultPickersAreClosed() {
+    @Test func defaultNavigationPathIsEmpty() {
         let vm = makeViewModel()
-        #expect(vm.showCategoryPicker == false)
-        #expect(vm.showGroupPicker == false)
+        #expect(vm.navigationPath.isEmpty)
     }
 
     @Test func defaultFirstItemShowSplitDetailsIsFalse() {
