@@ -75,19 +75,7 @@ struct AddExpenseView: View {
                 saveButton
             }
             .background(ColorTokens.backgroundPrimary)
-            .navigationBarBackButtonHidden(true)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundColor(ColorTokens.textPrimary)
-                    }
-                    .accessibilityIdentifier("addexpense_back_button")
-                }
-            }
+            .plainBackButton(accessibilityId: "addexpense_back_button")
             .navigationDestination(for: AddExpenseRoute.self) { route in
                 switch route {
                 case .categoryPicker:

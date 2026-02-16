@@ -21,9 +21,11 @@ struct GroupTransactionsView: View {
             filterBar
             transactionList
         }
+        .accessibilityIdentifier("grouptransactions_view")
         .background(ColorTokens.backgroundPrimary)
         .navigationTitle("Transactions")
         .navigationBarTitleDisplayMode(.inline)
+        .plainBackButton(accessibilityId: "grouptransactions_back_button")
         .task {
             await viewModel.fetchTransactions()
         }

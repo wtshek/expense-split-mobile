@@ -3,7 +3,7 @@ import SwiftUI
 struct ManageCategoriesView: View {
     let currentUserId: String
     @StateObject private var viewModel: ManageCategoriesViewModel
-    @Environment(\.dismiss) private var dismiss
+
 
     init(currentUserId: String) {
         self.currentUserId = currentUserId
@@ -25,15 +25,8 @@ struct ManageCategoriesView: View {
         .background(ColorTokens.backgroundPrimary)
         .navigationTitle("Manage Categories")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(true)
+        .plainBackButton()
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button(action: { dismiss() }) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: IconTokens.md, weight: .medium))
-                        .foregroundColor(ColorTokens.textPrimary)
-                }
-            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: { viewModel.startAdding() }) {
                     Image(systemName: "plus")
